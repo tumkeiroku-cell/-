@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>見える電気のきほん</title>
-<meta name="claude:search" content="電気の基礎を3Dの回路模型で学ぶ日本語の教材ページ。電線の中を動く電子を見ながら、電流、電圧、抵抗、オームの法則、電力と電気代、直列と並列、直流と交流、安全を順に読み、スイッチやつまみで試せる。深い青緑の画面に銅色の電線。Electricity basics 3D explainer, interactive circuit lesson, scrollytelling.">
+<meta name="claude:search" content="電気の基礎を3Dの回路模型で学ぶ日本語の教材ページ。電線の中を動く電子を見ながら、電流、電圧、抵抗、オームの法則、電力と電気代、直列と並列、直流と交流、安全を順に読み、スイッチやつまみで試せる。深い青緑の画面に、木の台、乾電池、ガラスの電球を写実的に描く。Electricity basics 3D explainer, interactive circuit lesson, scrollytelling.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -172,30 +172,53 @@ try { if (!window.THREE) throw Error('three'); world(); $('wait').remove(); } ca
 
 function world() {
   const T = THREE, cv = $('cv'), stage = $('stage'), R = new T.WebGLRenderer({ canvas: cv, antialias: true });
-  R.outputEncoding = T.sRGBEncoding; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-  const col = c => new T.Color(c).convertSRGBToLinear(), mat = (c, o = {}) => new T.MeshStandardMaterial({ color: col(c), roughness: .5, ...o });
+  R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .8; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  const col = c => new T.Color(c).convertSRGBToLinear(), mat = (c, o = {}) => new T.MeshPhysicalMaterial({ color: col(c), roughness: .5, ...o });
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(34, 1, .1, 80);
   const theme = () => { scene.background = new T.Color(getComputedStyle(stage).backgroundColor); }; theme();
   const mo = new MutationObserver(theme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
-  scene.add(new T.HemisphereLight(0xffffff, 0x3a8d99, .75)); const sun = new T.DirectionalLight(0xfff4e0, .95); sun.position.set(-4, 9, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); sun.shadow.radius = 4; scene.add(sun);
+  // 映り込み用の小さなスタジオを作り、金属とガラスに反射させる
+  { const st = new T.Scene(), pm = new T.PMREMGenerator(R), pan = (c, k, w, h, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); st.add(m); };
+    st.add(new T.Mesh(new T.SphereGeometry(20, 24, 16), new T.MeshBasicMaterial({ color: 0x33474b, side: T.BackSide }))); pan('#fff4e2', 7, 9, 5, -7, 9, 4); pan('#ffffff', 4, 3, 9, 10, 4, 3); pan('#bfe8ff', 3, 10, 2.5, 0, 5, -11); pan('#ffffff', 2.5, 2, 7, -11, 2, -2); pan('#6b5138', .8, 24, 24, 0, -9, 0);
+    scene.environment = pm.fromScene(st, .025).texture; pm.dispose(); }
+  scene.add(new T.HemisphereLight(0xffffff, 0x8a6a48, .16)); const sun = new T.DirectionalLight(0xfff0d8, 1.7); sun.position.set(-4, 9, 5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 2, far: 20 }); sun.shadow.radius = 5; sun.shadow.bias = -.0004; sun.shadow.normalBias = .025; scene.add(sun);
+  const tex = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+  // 縁ほど濃く見えるガラス(フレネル効果)
+  const glassy = (m, k = .75) => { m.transparent = true; m.depthWrite = false; m.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <tonemapping_fragment>', `float fr = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 2.2); gl_FragColor.a = clamp(gl_FragColor.a + fr * ${k.toFixed(2)} + smoothstep(.6, 2.2, dot(outgoingLight, vec3(.33))) * .6, 0., 1.);\n#include <tonemapping_fragment>`); }; m.customProgramCacheKey = () => 'glass' + k; return m; };
   const add = (p, g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = !m.transparent; p.add(o); return o; };
-  const glowT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,240,190,1)'); q.addColorStop(.25, 'rgba(255,215,110,.55)'); q.addColorStop(1, 'rgba(255,190,70,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
-  const steel = mat('#d5dee0', { metalness: .55, roughness: .3 }), eMat = mat('#1fb6ff', { emissive: col('#19c2ff'), emissiveIntensity: .7 }), ball = new T.SphereGeometry(.085, 14, 10), M4 = new T.Matrix4();
+  const glowT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,214,140,1)'); q.addColorStop(.25, 'rgba(255,166,64,.5)'); q.addColorStop(1, 'rgba(255,130,40,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
+  const steel = mat('#dfe5e6', { metalness: 1, roughness: .22 }), brass = mat('#e0b25a', { metalness: 1, roughness: .24 }), black = mat('#15191b', { roughness: .32, clearcoat: .7, clearcoatRoughness: .2 }), eTex = tex(512, 256, (g, w, h) => { g.fillStyle = '#0567d8'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) g.fillRect(i * 128 + 38, 74, 52, 17); }), eMat = mat('#ffffff', { map: eTex, emissive: col('#0072ff'), emissiveIntensity: .45, roughness: .22, clearcoat: 1, clearcoatRoughness: .1 }), ball = new T.SphereGeometry(.088, 20, 14), M4 = new T.Matrix4();
 
-  function plate(g) { const s = new T.Shape(), a = 4, b = 2.75, r = .5; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); const m = add(g, new T.ExtrudeGeometry(s, { depth: .2, bevelSize: .06, bevelThickness: .06, bevelSegments: 3 }), mat('#a9cfd0', { roughness: .9 }), 0, -.66, 0); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; }
+  const rr = (w, h, r) => { const s = new T.Shape(), a = w / 2, b = h / 2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); return s; };
+  const slab = (w, h, r, d, bv = .03) => new T.ExtrudeGeometry(rr(w - bv * 2, h - bv * 2, r), { depth: d, bevelSize: bv, bevelThickness: bv, bevelSegments: 5, curveSegments: 14 });
+  // 木目も画像ではなく、その場で描く
+  const grain = bump => (g, w, h) => { let q = 7; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647; g.fillStyle = bump ? '#999' : '#c99a63'; g.fillRect(0, 0, w, h);
+    for (let b = 0; b < 4; b++) { g.fillStyle = bump ? '#999' : ['#cda06a', '#c4935b', '#d3a873', '#c79962'][b]; g.fillRect(0, b * h / 4, w, h / 4);
+      for (let i = 0; i < 90; i++) { const y0 = (b + rnd()) * h / 4, a = rnd() * 7, f = rnd() * 6; g.save(); g.beginPath(); g.rect(0, b * h / 4, w, h / 4); g.clip(); g.strokeStyle = bump ? `rgba(40,40,40,${.1 + rnd() * .3})` : `rgba(${rnd() < .7 ? '112,66,28' : '236,200,150'},${.08 + rnd() * .24})`; g.lineWidth = .6 + rnd() * 2.2; g.beginPath(); for (let x = 0; x <= w; x += 16) g.lineTo(x, y0 + Math.sin(x * .006 + f) * a + Math.sin(x * .017 + f * 3) * a * .3); g.stroke(); g.restore(); }
+      g.fillStyle = bump ? '#111' : 'rgba(70,38,14,.75)'; g.fillRect(0, b * h / 4 - 1.5, w, 3); } };
+  const wt = tex(1024, 704, grain(0), 1), wb0 = tex(1024, 704, grain(1), 1); for (const t of [wt, wb0]) { t.repeat.set(1 / 8, 1 / 5.5); t.offset.set(.5, .5); } wb0.encoding = T.LinearEncoding;
+  const wood = mat('#ffffff', { map: wt, bumpMap: wb0, bumpScale: .012, roughness: .55, clearcoat: .25, clearcoatRoughness: .45 }), floorM = new T.ShadowMaterial({ opacity: .34 });
+  function plate(g) { const m = add(g, slab(8, 5.5, .42, .2, .07), wood, 0, -.67, 0); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; const f = add(g, new T.PlaneGeometry(40, 40), floorM, 0, -.95, 0); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; f.castShadow = false;
+    for (const x of [-3.55, 3.55]) for (const z of [-2.3, 2.3]) { add(g, new T.CylinderGeometry(.18, .2, .22, 20), black, x, -.84, z); const c = add(g, new T.SphereGeometry(.12, 20, 10, 0, 6.3, 0, 1.2), steel, x, -.45, z); c.scale.y = .5; } }
+  const lathe = (pts, n = 40) => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), n);
   function bulb(g) {
     const o = new T.Group(); g.add(o);
-    add(o, new T.CylinderGeometry(.34, .4, .2, 24), mat('#23484f'), 0, -.02); const sc = add(o, new T.CylinderGeometry(.2, .2, .34, 20), steel, 0, .24); sc.castShadow = false;
-    for (let i = 0; i < 3; i++) { const t = add(o, new T.TorusGeometry(.205, .022, 6, 24), steel, 0, .15 + i * .1); t.rotation.x = Math.PI / 2; }
-    const prof = [[.2, .4], [.24, .55], [.42, .82], [.5, 1.08], [.44, 1.34], [.26, 1.52], [0, 1.58]].map(p => new T.Vector2(...p)), glass = mat('#ffffff', { transparent: true, opacity: .26, roughness: .08, depthWrite: false, side: T.DoubleSide });
-    add(o, new T.LatheGeometry(new T.SplineCurve(prof).getPoints(28), 32), glass);
-    const fm = mat('#6b4a2a', { emissive: col('#ffcf5a'), emissiveIntensity: 0 }), pts = []; for (let i = 0; i <= 90; i++) pts.push(new T.Vector3(-.2 + i / 90 * .4, 1.02 + Math.cos(i * .75) * .045, Math.sin(i * .75) * .045));
-    add(o, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 140, .013, 5), fm); for (const x of [-.2, .2]) { const w = add(o, new T.CylinderGeometry(.012, .012, .65, 6), steel, x * .8, .72); w.rotation.z = -x * .35; }
-    const gl = new T.Sprite(new T.SpriteMaterial({ map: glowT, blending: T.AdditiveBlending, transparent: true, depthWrite: false })); gl.position.y = 1.05; o.add(gl); const li = new T.PointLight(0xffd070, 0, 6, 1.6); li.position.y = 1.1; o.add(li); let b = 0;
-    o.lit = (p, k) => { const t = Math.min(1.25, Math.sqrt(Math.max(0, p)) * .85); b += (t - b) * k; fm.emissiveIntensity = b * 2.6; glass.emissive = col('#ffd35c'); glass.emissiveIntensity = b * .7; gl.scale.setScalar(.01 + b * 3.6); gl.material.opacity = Math.min(1, b * 1.1); li.intensity = b * 1.7; };
+    add(o, lathe([[0, -.4], [.5, -.4], [.52, -.36], [.52, -.28], [.47, -.22], [.36, -.14], [.33, .02], [.32, .1], [.28, .13], [.24, .12], [.24, .04]]), black).receiveShadow = true;
+    const th = []; for (let i = 0; i <= 60; i++) th.push([.2 + Math.sin(i / 60 * Math.PI * 9) * .014, .05 + i / 60 * .36]); th.push([.19, .44], [.17, .46]); add(o, lathe(th, 36), brass);
+    const prof = [[.17, .43], [.185, .5], [.22, .6], [.29, .72], [.38, .86], [.45, 1], [.475, 1.14], [.455, 1.28], [.39, 1.41], [.28, 1.51], [.14, 1.565], [0, 1.58]].map(p => new T.Vector2(...p));
+    const glass = glassy(mat('#ffffff', { opacity: .05, roughness: .03, metalness: 0, clearcoat: 1, clearcoatRoughness: .02 }), .62), gm = add(o, new T.LatheGeometry(new T.SplineCurve(prof).getPoints(48), 48), glass); gm.renderOrder = 4;
+    const stem = glassy(mat('#ffffff', { opacity: .08, roughness: .08 }), .5); add(o, lathe([[.13, .42], [.1, .5], [.05, .62], [.035, .78], [.05, .82], [0, .84]], 24), stem).renderOrder = 3;
+    const fm = mat('#2a1c12', { roughness: 1, envMapIntensity: .3, toneMapped: false, emissive: col('#ffb02e'), emissiveIntensity: 0 }), pts = []; for (let i = 0; i <= 240; i++) { const u = i / 240; pts.push(new T.Vector3(-.23 + u * .46, 1.1 - Math.pow(u * 2 - 1, 2) * .05 + Math.cos(u * 118) * .036, Math.sin(u * 118) * .036)); }
+    add(o, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 480, .015, 6), fm);
+    const lead = (...p) => add(o, new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q => new T.Vector3(...q))), 24, .011, 6), steel); for (const k of [-1, 1]) lead([k * .03, .46, 0], [k * .035, .78, 0], [k * .13, .93, 0], [k * .23, 1.05, 0]); for (const k of [-.08, .08]) lead([k * .2, .82, 0], [k * .7, .96, 0], [k, 1.075, 0]);
+    const spr = () => { const q = new T.Sprite(new T.SpriteMaterial({ map: glowT, blending: T.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false })); q.position.y = 1.09; q.renderOrder = 5; o.add(q); return q; }, gl = spr(), core = spr(), li = new T.PointLight(0xffb85c, 0, 7, 1.7); li.position.y = 1.1; o.add(li); let b = 0;
+    glass.emissive = col('#ffc766'); o.lit = (p, k) => { const t = Math.min(1.25, Math.sqrt(Math.max(0, p)) * .85); b += (t - b) * k; fm.emissiveIntensity = Math.min(1.1, b * 1.6); glass.emissiveIntensity = b * .1; gl.scale.setScalar(.01 + b * 3.4); gl.material.opacity = Math.min(.5, b * .5); core.scale.set(.01 + b * .9, .01 + b * .5, 1); core.material.opacity = Math.min(.4, b * .45); li.intensity = b * 3.4; };
     return o;
   }
-  function cell(g) { const o = new T.Group(); g.add(o); const t = (r, l, c, x, m) => { const k = add(o, new T.CylinderGeometry(r, r, l, 28), m || mat(c), x); k.rotation.z = Math.PI / 2; return k; }; t(.27, .5, '#1d3f47', -.12); t(.271, .2, '#ff6b4a', .23); t(.1, .09, '', .37, steel); t(.255, .03, '', -.38, steel); return o; }
+  const lab = tex(1024, 512, (g, w, h) => { g.fillStyle = '#12363e'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff6b4a'; g.fillRect(0, h * .7, w, h * .3); g.fillStyle = '#ffffffcc'; g.fillRect(0, h * .685, w, 6); for (const u of [.125, .625]) { g.save(); g.translate(u * w, 0); g.rotate(Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = '800 104px sans-serif'; g.fillText('1.5V', h * .4, 4); g.font = '800 120px sans-serif'; g.fillText('+', h * .85, 0); g.fillText('−', h * .09, 0); g.restore(); } });
+  const labM = mat('#ffffff', { map: lab, roughness: .3, metalness: .15, clearcoat: .8, clearcoatRoughness: .15 });
+  function cell(g) { const o = new T.Group(); g.add(o); const k = new T.Group(); k.rotation.z = Math.PI / 2; o.add(k); add(k, new T.CylinderGeometry(.27, .27, .68, 48, 1, true), labM);
+    add(k, lathe([[0, .375], [.2, .375], [.22, .36], [.245, .365], [.268, .35], [.272, .335]], 48), steel); const e = add(k, lathe([[.272, -.335], [.268, -.352], [.24, -.362], [.21, -.35], [.12, -.35], [.105, -.36], [.1, -.4], [.085, -.412], [0, -.412]], 48), steel); e.castShadow = true; return o; }
 
   // 角の丸い輪。s=0が電池の中央で、電子の進む向きに増える
   function ring(zb, a = 3, b = 1.8, r = .5) {
@@ -212,10 +235,13 @@ function world() {
   function circuit(o) {
     const g = new T.Group(); scene.add(g); plate(g);
     const cells = new T.Group(); g.add(cells); const cs = [0, 1, 2].map(() => cell(cells));
-    const plug = new T.Group(); g.add(plug); plug.position.set(0, .12, 1.8); add(plug, new T.BoxGeometry(1.1, 1.1, .16), mat('#ffffff')); for (const x of [-.17, .17]) add(plug, new T.BoxGeometry(.07, .34, .02), mat('#10292e'), x, 0, .085);
-    const paths = o.paths.map((p, k) => { const L = ring(p.zb), wm = mat('#f0a070', { transparent: true, opacity: .3, roughness: .25, metalness: .2, depthWrite: false }), N = 56, em = new T.InstancedMesh(ball, eMat, N); em.frustumCulled = false; g.add(em); return { ...p, k, L, wm, em, N, off: k * .5 / N, wires: [], bs: p.bulbs.map(x => ({ x, s: L.near(x, p.zb), m: bulb(g) })) }; });
+    const plug = new T.Group(); g.add(plug); plug.position.set(0, .12, 1.8); const wh = mat('#f4f2ec', { roughness: .3, clearcoat: .5, clearcoatRoughness: .25 }); add(plug, slab(1.15, 1.15, .1, .08, .035), wh); add(plug, slab(.62, .62, .06, .05, .02), wh, 0, 0, .1); for (const x of [-.13, .13]) add(plug, slab(.075, x < 0 ? .34 : .28, .012, .01, .002), black, x, 0, .165); for (const y of [-.46, .46]) { const k = add(plug, new T.CylinderGeometry(.045, .045, .03, 20), steel, 0, y, .12); k.rotation.x = Math.PI / 2; }
+    const paths = o.paths.map((p, k) => { const L = ring(p.zb), wm = glassy(mat('#e8935c', { opacity: .16, roughness: .08, clearcoat: 1, clearcoatRoughness: .05 }), .5), N = 56, em = new T.InstancedMesh(ball, eMat, N); em.frustumCulled = false; g.add(em); return { ...p, k, L, wm, em, N, off: k * .5 / N, wires: [], bs: p.bulbs.map(x => ({ x, s: L.near(x, p.zb), m: bulb(g) })) }; });
     const cur = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: col('#8ff3ff'), transparent: true, opacity: .2, side: T.DoubleSide, depthWrite: false })); g.add(cur);
-    let lever = null, sS = 0; if (o.sw) { sS = paths[0].L.near(3, 0); lever = new T.Group(); g.add(lever); add(lever, new T.BoxGeometry(.13, .06, .8), mat('#ff6b4a'), 0, .06, .36); const q = add(lever, new T.SphereGeometry(.1, 14, 10), mat('#ff6b4a'), 0, .06, .76); q.castShadow = true; for (const z of [-.36, .36]) add(g, new T.CylinderGeometry(.13, .16, .5, 18), mat('#23484f'), 3, -.24, z); }
+    let lever = null, sS = 0; if (o.sw) { sS = paths[0].L.near(3, 0); lever = new T.Group(); g.add(lever);
+      if (o.breaker) { const m = add(g, slab(.62, 1.02, .05, .5, .03), mat('#eceae3', { roughness: .4, clearcoat: .4 }), 3, -.42, 0); m.rotation.x = -Math.PI / 2; add(g, slab(.3, .5, .03, .01, .005), black, 3, .15, 0).rotation.x = -Math.PI / 2; lever.tog = add(g, slab(.2, .16, .03, .24, .025), mat('#ff5a36', { roughness: .3, clearcoat: .6 }), 3, .12, 0); lever.tog.rotation.x = -Math.PI / 2; }
+      else { add(lever, slab(.13, .82, .02, .025, .008), brass, 0, .07, .37).rotation.x = -Math.PI / 2; add(lever, new T.CylinderGeometry(.03, .03, .2, 12), brass, 0, .15, .66); add(lever, new T.SphereGeometry(.115, 24, 16), mat('#ff5a36', { roughness: .22, clearcoat: 1 }), 0, .29, .66);
+        add(g, slab(.52, 1.2, .08, .12, .03), black, 3, -.42, 0).rotation.x = -Math.PI / 2; for (const z of [-.38, .38]) { add(g, new T.CylinderGeometry(.09, .11, .24, 24), brass, 3, -.2, z); for (const x of [-.09, .09]) add(g, new T.BoxGeometry(.022, .2, .16), brass, 3 + x, .02, z); } } }
     let key = '', h = 0, on = 1, wb = .05; const phase = paths.map(() => 0);
     const c = { g, paths, y: () => 0, lever, get h() { return h; } };
     const yAt = (P, s) => { if (h < .002) return 0; s = (s % 1 + 1) % 1; if (s < wb) return h * (.5 + .5 * s / wb); if (s > 1 - wb) return h * .5 * (s - 1 + wb) / wb; let v = 1; const d = (q, w, a) => v -= a * sm((s - q + w) / (2 * w)); for (const b of P.bs) d(b.s, .035, on / P.bs.length); if (o.sw) d(sS, .025, 1 - on); return v * h; };
@@ -223,12 +249,12 @@ function world() {
       const st = o.state(); h += (st.h - h) * k; if (Math.abs(st.h - h) < .002) h = st.h; on += ((st.on ? 1 : 0) - on) * k; if (Math.abs(on - (st.on ? 1 : 0)) < .003) on = st.on ? 1 : 0;
       const hb = st.plug ? .55 : st.n * .4 + .02; wb = hb / paths[0].L.len; cells.visible = !st.plug; plug.visible = !!st.plug;
       const an = Math.atan2(h, 2 * hb); cells.position.set(0, h / 2, 1.8); cells.rotation.z = -an; cells.scale.x = 1 / Math.cos(an) * 1; cs.forEach((q, i) => { q.visible = i < st.n; q.position.x = (i - (st.n - 1) / 2) * .8; });
-      if (lever) { lever.position.set(3, yAt(paths[0], sS - .03), -.38); lever.rotation.x = -(1 - on) * .75; }
+      if (lever?.tog) { lever.tog.rotation.x = -Math.PI / 2 + (on - .5) * 1.1; lever.tog.position.z = (on - .5) * .16; } else if (lever) { lever.position.set(3, yAt(paths[0], sS - .03), -.38); lever.rotation.x = -(1 - on) * .75; }
       const nk = [h.toFixed(3), on.toFixed(2), hb, st.gone, st.hide].join(); const dirty = nk !== key; key = nk;
       paths.forEach((P, i) => {
         const cur0 = st.I[i]; P.em.visible = !(st.hide && i); P.wires.forEach(w => w.visible = !(st.hide && i));
         P.bs.forEach((b, j) => { const gone = st.gone && ((i === paths.length - 1 && paths.length > 1) || (paths.length === 1 && j === P.bs.length - 1)); b.gone = gone; b.m.position.set(b.x, yAt(P, b.s), P.zb); b.m.visible = !gone; b.m.lit(gone ? 0 : st.P[i], 1 - Math.exp(-9 * dt || -9)); });
-        const hot = i && !P.bs.length ? heat : 0; P.wm.emissive = col('#ff2a00'); P.wm.emissiveIntensity = hot * 1.8; P.wm.opacity = .3 + Math.min(1, hot * 1.6) * .6;
+        const hot = i && !P.bs.length ? heat : 0; P.wm.emissive = col('#ff2a00'); P.wm.color.lerpColors(col('#e8935c'), col('#c01800'), Math.min(1, hot * 2)); P.wm.emissiveIntensity = hot * 1.1; P.wm.opacity = .16 + Math.min(1, hot * 1.6) * .6;
         if (dirty) {
           P.wires.forEach(w => { g.remove(w); w.geometry.dispose(); }); P.wires = []; const gaps = []; for (const b of P.bs) if (b.gone) gaps.push([b.s - .022, b.s + .022]); if (o.sw && !i) gaps.push([sS - .022, sS + .022]); gaps.sort((a, b) => a[0] - b[0]);
           let from = wb, to = 1 - wb; if (i) { from = P.L.near(-3, P.zb + .5); to = P.L.near(3, P.zb + .5); }
@@ -247,17 +273,17 @@ function world() {
   const one = circuit({ paths: [{ zb: -1.8, bulbs: [0] }], sw: 1, state: () => { const ac = chap === 'ac' && S.ac === '1', on = chap === 'loop' ? S.on : true, i = chap === 'ac' ? .25 : on ? I() : 0; return { h: chap === 'volt' || chap === 'ohm' ? S.n * .62 : 0, on, n: S.n, plug: ac, ac, t: clock, I: [i], P: [ac ? .7 : chap === 'ac' ? .7 : on ? V() * I() : 0] }; } });
   const ser = circuit({ paths: [{ zb: -1.8, bulbs: [-1.15, 1.15] }], state: () => ({ h: 0, on: true, n: 2, gone: S.out, I: [S.out ? 0 : .15], P: [S.out ? 0 : .225] }) });
   const par = circuit({ paths: [{ zb: -1.8, bulbs: [1.1] }, { zb: 0, bulbs: [-1.1] }], state: () => ({ h: 0, on: true, n: 2, gone: S.out, I: [.3, S.out ? 0 : .3], P: [.9, .9] }) });
-  const sho = circuit({ paths: [{ zb: -1.8, bulbs: [0] }, { zb: -.1, bulbs: [] }], sw: 1, state: () => ({ h: 0, on: !trip, n: 2, hide: !shorted, I: [trip || shorted ? 0 : .3, trip ? 0 : shorted ? 1.05 : 0], P: [trip ? 0 : shorted ? .01 : .9] }) });
+  const sho = circuit({ paths: [{ zb: -1.8, bulbs: [0] }, { zb: -.1, bulbs: [] }], sw: 1, breaker: 1, state: () => ({ h: 0, on: !trip, n: 2, hide: !shorted, I: [trip || shorted ? 0 : .3, trip ? 0 : shorted ? 1.05 : 0], P: [trip ? 0 : shorted ? .01 : .9] }) });
 
   // 電流の向きの矢印
-  const arrow = new T.Group(); one.g.add(arrow); const am = mat('#ff6b4a', { emissive: col('#ff6b4a'), emissiveIntensity: .25 }); let q = add(arrow, new T.CylinderGeometry(.06, .06, 1.5, 12), am, -3.5, 0, -.1); q.rotation.x = Math.PI / 2; q = add(arrow, new T.ConeGeometry(.19, .42, 20), am, -3.5, 0, .8); q.rotation.x = Math.PI / 2;
+  const arrow = new T.Group(); one.g.add(arrow); const am = mat('#ff5a36', { emissive: col('#ff5a36'), emissiveIntensity: .3, roughness: .3, clearcoat: .8 }); let q = add(arrow, new T.CylinderGeometry(.06, .06, 1.5, 12), am, -3.5, 0, -.1); q.rotation.x = Math.PI / 2; q = add(arrow, new T.ConeGeometry(.19, .42, 20), am, -3.5, 0, .8); q.rotation.x = Math.PI / 2;
 
   // 電線の中
-  const mic = new T.Group(); scene.add(mic); const mm = mat('#f0a070', { transparent: true, opacity: .22, side: T.BackSide, depthWrite: false }); const mt = add(mic, new T.CylinderGeometry(1.75, 1.75, 13, 40, 1, true), mm); mt.rotation.z = Math.PI / 2;
+  const mic = new T.Group(); scene.add(mic); const mm = mat('#d98a55', { transparent: true, opacity: .3, side: T.BackSide, depthWrite: false, roughness: .3, metalness: .4 }); const mt = add(mic, new T.CylinderGeometry(1.75, 1.75, 13, 40, 1, true), mm); mt.rotation.z = Math.PI / 2;
   const ions = []; for (let x = -5; x <= 5; x++) for (const [y, z] of [[0, 0], [1.02, 0], [-1.02, 0], [0, 1.02], [0, -1.02]]) ions.push([x * 1.15 + (y || z ? .57 : 0), y, z, Math.random() * 9]);
-  const iMat = mat('#f2a06c', { roughness: .4 }), iM = new T.InstancedMesh(new T.SphereGeometry(.3, 22, 16), iMat, ions.length); mic.add(iM); iM.frustumCulled = false;
-  const es = Array.from({ length: 46 }, () => { const a = Math.random() * 6.28, r = .45 + Math.random() * 1.05; return { x: Math.random() * 12 - 6, y: Math.sin(a) * r, z: Math.cos(a) * r, vx: 0, vy: 0, vz: 0 }; }), eM = new T.InstancedMesh(new T.SphereGeometry(.105, 14, 10), eMat, es.length); mic.add(eM); eM.frustumCulled = false;
-  let ei = 0; const cool = col('#f2a06c'), warm = col('#ff3d1a');
+  const iMat = mat('#e8935c', { roughness: .24, metalness: .75, clearcoat: .6, clearcoatRoughness: .15 }), iM = new T.InstancedMesh(new T.SphereGeometry(.3, 40, 28), iMat, ions.length); mic.add(iM); iM.frustumCulled = false;
+  const es = Array.from({ length: 46 }, () => { const a = Math.random() * 6.28, r = .45 + Math.random() * 1.05; return { x: Math.random() * 12 - 6, y: Math.sin(a) * r, z: Math.cos(a) * r, vx: 0, vy: 0, vz: 0 }; }), eM = new T.InstancedMesh(new T.SphereGeometry(.12, 28, 20), eMat, es.length); mic.add(eM); eM.frustumCulled = false;
+  let ei = 0; const cool = col('#e8935c'), warm = col('#ff3d1a');
   const micro = { g: mic, update(dt) { const k = (S.r - 5) / 25, amp = .02 + k * .085; ions.forEach((p, i) => { M4.makeScale(1, 1, 1); M4.setPosition(p[0] + Math.sin(clock * 17 + p[3] * 7) * amp, p[1] + Math.sin(clock * 21 + p[3] * 5) * amp, p[2] + Math.cos(clock * 19 + p[3] * 3) * amp); iM.setMatrixAt(i, M4); }); iM.instanceMatrix.needsUpdate = true; iMat.color.lerpColors(cool, warm, k * .75); iMat.emissive = warm; iMat.emissiveIntensity = k * .3;
     const push = I() * 5.5; es.forEach((e, i) => { if (dt && Math.random() < dt * (3 + k * 9)) { e.vx = (Math.random() - .5) * 2.2; e.vy = (Math.random() - .5) * 2.6; e.vz = (Math.random() - .5) * 2.6; } e.x += (e.vx + push) * dt; e.y += e.vy * dt; e.z += e.vz * dt; for (const p of ions) { const dx = e.x - p[0], dy = e.y - p[1], dz = e.z - p[2], d = Math.hypot(dx, dy, dz); if (d < .4 && d > 0) { const f = (.4 - d) / d; e.x += dx * f; e.y += dy * f; e.z += dz * f; } } const r = Math.hypot(e.y, e.z); if (r > 1.6) { e.y *= 1.6 / r; e.z *= 1.6 / r; e.vy *= -1; e.vz *= -1; } if (e.x > 6.3) e.x -= 12.6; if (e.x < -6.3) e.x += 12.6; M4.makeScale(1, 1, 1); M4.setPosition(e.x, e.y, e.z); eM.setMatrixAt(i, M4); }); eM.instanceMatrix.needsUpdate = true; if (Math.abs(es[ei].x) > 1.9 || es[ei].z < .4) { const j = es.findIndex(e => Math.abs(e.x + .9) < .8 && e.z > .7 && e.y < .3); if (j >= 0) ei = j; } } };
 
@@ -275,12 +301,14 @@ function world() {
   const groups = [one, ser, par, sho, micro]; groups.forEach(x => x.g.visible = false);
   let act = null, swap = 0, yaw = 0, pitch = 0, drag = null, W = 0, H = 0, cp = pt(...VIEW.loop.c), ct = pt(...VIEW.loop.t);
   cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, yaw, pitch]; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', e => { if (drag) { yaw = drag[2] - (e.clientX - drag[0]) * .008; pitch = clamp(drag[3] + (e.clientY - drag[1]) * .005, -.35, .5); } }); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => drag = null);
-  const size = () => { W = stage.clientWidth; H = stage.clientHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }; const ro = new ResizeObserver(size); ro.observe(stage); size();
+  let qual = 2, slow = 0, cnt = 0; const size = () => { W = stage.clientWidth; H = stage.clientHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, qual)); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }; const ro = new ResizeObserver(size); ro.observe(stage); size();
   const where = () => { const line = innerWidth >= 900 ? innerHeight * .5 : stage.clientHeight + (innerHeight - stage.clientHeight) * .4; let c = IDS[0]; for (const id of IDS) if ($(id).getBoundingClientRect().top < line) c = id; if (c !== chap) { chap = c; yaw = pitch = 0; ui(); } }; addEventListener('scroll', where, { passive: true }); where();
   const pool = Array.from({ length: 6 }, () => { const d = document.createElement('div'); d.hidden = true; $('tags').append(d); return d; });
   const UP = pt(0, 1, 0), v = pt(0, 0, 0); let last = performance.now(), raf = 0, seen = true;
   function frame(now) {
     raf = requestAnimationFrame(frame); const real = Math.min((now - last) / 1000, .05); last = now; const dt = paused ? 0 : real, w = VIEW[chap], want = w.s(); clock += dt;
+    // 重い端末では解像度を下げて滑らかさを優先する
+    slow += real; if (++cnt === 45) { if (slow / cnt > .027 && qual > 1) { qual = Math.max(1, Math.min(qual, devicePixelRatio || 1) - .35); size(); } slow = cnt = 0; }
     if (want !== act && !swap) { if (!act || calm) { groups.forEach(x => x.g.visible = x === want); act = want; } else { swap = 1; cv.style.opacity = 0; setTimeout(() => { act = VIEW[chap].s(); groups.forEach(x => x.g.visible = x === act); cp.set(...VIEW[chap].c); ct.set(...VIEW[chap].t); swap = 0; cv.style.opacity = 1; }, 230); } }
     if (shorted && !trip) { heat = Math.min(1, heat + dt / 3.2); if (heat >= 1) { trip = true; ui(); } } else heat = Math.max(0, heat - dt * .5);
     const k = calm ? 1 : 1 - Math.exp(-4 * real); if (!swap) { cp.lerp(v.set(...w.c), k); ct.lerp(v.set(...w.t), k); }
