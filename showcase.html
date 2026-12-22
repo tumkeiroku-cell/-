@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>単一HTMLの引き出し</title>
+<meta name="claude:search" content="単一HTMLファイルで作れるものを12個の動く実演で見せる日本語の技術見本帳。粒子、シェーダー、CSS 3D、SVG、生成アート、画像処理、布の物理、音、並列計算、表計算、ドット絵、ゲームを触って試し、要点のコードをコピーできる。赤い工具箱の見た目。HTML showcase, creative coding demo, cheat sheet.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:light-dark(#d2162b,#6f0d1a);--deep:light-dark(#a80f20,#4d0811);--card:light-dark(#fff,#241316);--ink:light-dark(#22090d,#f8ecee);--sub:light-dark(#6a474c,#cbaeb3);--line:light-dark(#ecd5d8,#4a2b30);--code:light-dark(#fbeff0,#180b0d);--yel:#ffd21f;--steel:linear-gradient(#f7f8f9,#c3c8cd 45%,#8f969d);--in:#1c0a0d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.15;margin:0;color:#fff;text-wrap:balance;word-break:auto-phrase}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(26px,4vw,38px)}
+h3{font-size:21px;font-weight:900;line-height:1.35;margin:0}
+p{margin:0;text-wrap:pretty}a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(16px,calc(50vw - 620px))}
+.band>p{color:#fff;max-width:42em;margin-top:10px}
+button,.btn,input[type=text]{font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;min-height:44px;border-radius:8px;border:1px solid var(--line)}
+button,.btn{background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button:active,.btn:active{transform:translateY(1px)}
+button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+input[type=text]{background:var(--card);color:var(--ink);padding:0 12px;width:100%}
+input[type=range]{width:100%;height:44px;accent-color:#d2162b;margin:0}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+canvas{display:block;width:100%}
+/* 表紙 */
+#top{padding-bottom:0}
+#hero{height:clamp(250px,44vh,440px);touch-action:pan-y;margin-top:8px}
+.word{display:flex;gap:8px;max-width:460px;margin:0 auto}
+.word label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.word button{flex:none;background:var(--yel);color:#22090d;border-color:var(--yel)}
+.chest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--deep);padding:10px;border-radius:14px;margin-top:28px}
+@media(min-width:680px){.chest{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1000px){.chest{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.chest a{background:var(--red);border-radius:8px;text-decoration:none;padding:10px 6px 12px;text-align:center;box-shadow:inset 0 2px 0 #ffffff40,inset 0 -3px 0 #0003;transition:transform .15s}
+.chest a:hover{transform:translateY(4px)}
+.chest b{display:block;background:#fff;color:#22090d;border-radius:4px;font-size:15px;padding:3px 2px;margin-bottom:9px}
+.chest i{display:block;height:9px;width:56%;margin:auto;border-radius:9px;background:var(--steel);box-shadow:0 3px 3px #0004}
+/* 引き出し */
+.grid{display:grid;gap:22px;margin-top:22px}
+@media(min-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+article{background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 0 var(--deep)}
+.stage{background:var(--in);color:#fff;height:320px;position:relative;overflow:hidden}
+.stage canvas{height:100%}
+.msg{position:absolute;inset:auto 12px 10px;font-size:14px;width:fit-content;padding:3px 9px;border-radius:6px;background:#1c0a0dcc;pointer-events:none}
+.body{padding:18px 18px 0;display:grid;gap:12px;flex:1;align-content:start}
+.body>p{color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>label{flex:1 1 150px;font-size:14px;font-weight:700}
+.uses{font-size:14px;font-weight:700}
+details{margin-top:16px}
+summary{list-style:none;cursor:pointer;margin:0 auto 14px;width:min(260px,80%);min-height:44px;border-radius:22px;background:var(--steel);color:#22090d;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 5px #0004}
+summary::-webkit-details-marker{display:none}
+.snip{position:relative;background:var(--code)}
+pre{margin:0;padding:16px 18px 62px;overflow-x:auto;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);tab-size:2}
+.snip button{position:absolute;right:10px;bottom:9px;font-size:14px}
+/* CSS 3D */
+#cubeBox{perspective:760px;display:grid;place-items:center;touch-action:pan-y;cursor:grab}
+#cube{--o:0px;width:130px;height:130px;position:relative;transform-style:preserve-3d;transform:rotateX(var(--rx,-24deg)) rotateY(var(--ry,34deg))}
+#cube div{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:17px;border-radius:8px;border:2px solid #fff6;background:#d2162b;transform:var(--f) translateZ(calc(65px + var(--o)))}
+#cube div:nth-child(even){background:#ffd21f;color:#22090d}
+/* SVG */
+#bike{width:100%;height:100%;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#bike .y{stroke:var(--yel)}
+/* 音 */
+#seq{padding:14px;display:grid;gap:6px;align-content:center}
+#seq div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+#seq span{font-size:13px;line-height:1.2}
+#seq button{padding:0;background:#4a252b;border:0;min-height:44px}
+#seq button:nth-child(4n+1){background:#63343b}
+#seq button[aria-pressed=true]{background:var(--yel)}
+#seq button.now{box-shadow:inset 0 0 0 3px #fff}
+/* 表計算 */
+#sheet{padding:14px;display:grid;grid-template-columns:24px 1.35fr 1fr .7fr 1.1fr;gap:3px;align-content:center;font-size:14px}
+#sheet span{display:grid;place-items:center;color:#d9b9be}
+#sheet input{border-radius:3px;border:0;padding:0 7px;background:#fff;color:#22090d;font-weight:400}
+#sheet input.f{background:#fff0b0;font-weight:700}#sheet input.n{text-align:right}
+#pix{touch-action:none;width:auto;aspect-ratio:1;margin:auto}
+#cloth,#game{touch-action:none}#shade,#mandel{touch-action:pan-y}
+#pal button{width:44px;padding:0;border:3px solid var(--line)}#pal button[aria-pressed=true]{border-color:var(--ink)}
+/* 下段 */
+.plain{background:var(--card)}.plain h2{color:var(--ink)}.plain>p{color:var(--sub)}
+.how{display:grid;gap:30px 36px;margin-top:26px}
+@media(min-width:860px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.how p{color:var(--sub);margin:6px 0 10px}.how .snip{border-radius:10px;overflow:hidden}
+.mix{margin:22px 0 0;padding:0;list-style:none;color:#fff}
+.mix li{display:grid;gap:4px 24px;padding:14px 0;border-top:1px solid #fff5}
+@media(min-width:680px){.mix li{grid-template-columns:240px minmax(0,1fr)}}
+.mix b{font-size:18px}.mix a{display:inline-block;padding:10px 12px 10px 0;font-weight:700;text-underline-offset:4px}
+.limits li b{color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band" id="top">
+  <h1>単一HTMLの引き出し</h1>
+  <p>1つのHTMLファイルだけで作れるものを、12段の引き出しに詰めました。全部その場で触れます。</p>
+  <canvas id="hero" role="img" aria-label="入力した言葉の形に集まる粒子"></canvas>
+  <form class="word" id="wordForm"><label for="word">粒子で作る言葉</label><input type="text" id="word" maxlength="8" autocomplete="off"><button>粒を集める</button></form>
+  <nav class="chest" aria-label="引き出し一覧">
+    <a href="#particle"><b>粒子</b><i></i></a><a href="#shader"><b>シェーダー</b><i></i></a><a href="#solid"><b>立体</b><i></i></a><a href="#line"><b>線画</b><i></i></a><a href="#seed"><b>生成アート</b><i></i></a><a href="#photo"><b>画像処理</b><i></i></a>
+    <a href="#physics"><b>物理</b><i></i></a><a href="#sound"><b>音</b><i></i></a><a href="#parallel"><b>並列計算</b><i></i></a><a href="#formula"><b>表計算</b><i></i></a><a href="#undo"><b>取り消し</b><i></i></a><a href="#play"><b>ゲーム</b><i></i></a>
+  </nav>
+</header>
+
+<section class="band">
+  <h2>グラフィック</h2>
+  <p>画像ファイルは1枚も使っていません。すべてコードがその場で描いています。</p>
+  <div class="grid">
+    <article id="particle"><div class="stage"><canvas id="burst"></canvas><div class="msg">タップで花火</div></div><div class="body">
+      <h3>粒子を飛ばす</h3><p>粒ごとに位置と速度を持たせ、毎コマ少しずつ動かします。上の文字も同じしくみで、文字の形を「集まる先」にしています。</p>
+      <div class="uses">使う技術:Canvas 2D、requestAnimationFrame</div></div>
+      <details><summary>引いてコードを見る</summary><div class="snip"><pre>// 文字を見えないcanvasに描き、色のある点を目的地にする
+x.fillText(word, W / 2, H / 2);
+const d = x.getImageData(0, 0, W, H).data;
+for (let y = 0; y &lt; H; y += gap)
+  for (let i = 0; i &lt; W; i += gap)
+    if (d[(y * W + i) * 4 + 3] &gt; 128) targets.push([i, y]);
+
+// 毎コマ: バネで目的地へ引き寄せる
+p.vx += (p.tx - p.x) * 40 * dt;
+p.vx *= Math.exp(-7 * dt);
+p.x  += p.vx * dt;</pre></div></details></article>
+
+    <article id="shader"><div class="stage"><canvas id="shade"></canvas><div class="msg" id="shadeMsg">なぞると光の向きが変わる</div></div><div class="body">
+      <h3>シェーダーで溶ける球</h3><p>全ピクセルの色をGPUで同時に計算します。3Dモデルのデータはなく、球の形も数式だけです。</p>
+      <div class="row"><label for="melt">溶け合う強さ<input type="range" id="melt" min="2" max="90" value="45"></label></div>
+      <div class="uses">使う技術:WebGL、GLSL、レイマーチング</div></div>
+      <details><summary>引いてコードを見る</summary><div class="snip"><pre>// 2つの形をなめらかにつなぐ関数(溶ける見た目の正体)
+float smin(float a, float b, float k) {
+  float h = max(k - abs(a - b), 0.) / k;
+  return min(a, b) - h * h * k * .25;
+}
+// 光線を「一番近い面までの距離」ずつ進める
+for (int i = 0; i &lt; 48; i++) {
+  float d = map(ro + rd * t);
+  if (d &lt; .002 || t &gt; 6.) break;
+  t += d;
+}</pre></div></details></article>
+
+    <article id="solid"><div class="stage" id="cubeBox"><div id="cube"><div style="--f:rotateY(0deg)">正面</div><div style="--f:rotateY(90deg)">右</div><div style="--f:rotateY(180deg)">背面</div><div style="--f:rotateY(-90deg)">左</div><div style="--f:rotateX(90deg)">上</div><div style="--f:rotateX(-90deg)">下</div></div><div class="msg">横になぞると回る</div></div><div class="body">
+      <h3>CSSだけの立体</h3><p>普通のHTML要素を6枚、3D空間に置いています。文字もリンクもボタンも、そのまま立体の面に載せられます。</p>
+      <div class="row"><label for="explode">面を開く<input type="range" id="explode" min="0" max="70" value="12"></label></div>
+      <div class="uses">使う技術:CSS transform、perspective、CSS変数</div></div>
+      <details><summary>引いてコードを見る</summary><div class="snip"><pre>.scene { perspective: 760px; }
+.cube  { transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+.cube div { position: absolute; inset: 0;
+  transform: var(--f) translateZ(calc(65px + var(--o))); }
+
+/* JavaScriptは変数を渡すだけ */
+cube.style.setProperty('--ry', angle + 'deg');</pre></div></details></article>
+
+    <article id="line"><div class="stage"><svg id="bike" viewBox="0 0 400 300" role="img" aria-label="線で描かれる自転車"><g>
+      <circle pathLength="1" cx="105" cy="195" r="58"/><circle pathLength="1" cx="295" cy="195" r="58"/>
+      <path class="y" pathLength="1" d="M105 195 L188 195 L160 105 Z"/><path class="y" pathLength="1" d="M160 105 L262 100 L188 195"/><path class="y" pathLength="1" d="M254 74 L262 100 Q270 150 295 195"/>
+      <path pathLength="1" d="M254 74 L286 68 Q304 72 292 90"/><path pathLength="1" d="M160 105 L154 86 M136 84 Q156 78 178 86"/><circle pathLength="1" cx="188" cy="195" r="15"/><path pathLength="1" d="M188 195 L200 226 M190 227 L211 225"/><path pathLength="1" d="M20 255 L380 255"/></g></svg></div><div class="body">
+      <h3>線が走るイラスト</h3><p>線の長さを1とみなし、見せる割合を0から1へ動かします。拡大しても粗くならず、ロゴやアイコンに向きます。</p>
+      <div class="row"><label for="draw">描き進める<input type="range" id="draw" min="0" max="100" value="100"></label><button id="redraw">もう一度描く</button></div>
+      <div class="uses">使う技術:SVG、stroke-dashoffset、pathLength</div></div>
+      <details><summary>引いてコードを見る</summary><div class="snip"><pre>&lt;path pathLength="1" d="M105 195 L188 195 L160 105 Z"/&gt;
+
+path { stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: draw 1.5s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }</pre></div></details></article>
+
+    <article id="seed"><div class="stage"><canvas id="flow" role="img" aria-label="種から生成された流線の絵"></canvas></div><div class="body">
+      <h3>種から絵を作る</h3><p>見えない流れに沿って線を引きます。同じ種なら必ず同じ絵になるので、短い文字だけで作品を保存できます。</p>
+      <div class="row"><label for="seedIn">種(好きな言葉)<input type="text" id="seedIn" maxlength="20" autocomplete="off"></label><button id="nextSeed">次の種</button></div>
+      <div class="uses">使う技術:シード付き乱数、ノイズ、フローフィールド</div></div>
+      <details><summary>引いてコードを見る</summary><div class="snip"><pre>// 種を入れると毎回同じ順番の乱数が出る
+const rng = a =&gt; () =&gt; {
+  a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a &gt;&gt;&gt; 15, 1 | a);
+  t = t + Math.imul(t ^ t &gt;&gt;&gt; 7, 61 | t) ^ t;
+  return ((t ^ t &gt;&gt;&gt; 14) &gt;&gt;&gt; 0) / 4294967296;
+};
+// 流れの向きに少しずつ進んで線を引く
+const a = noise(x * .006, y * .006) * Math.PI * 4;
+x += Math.cos(a) * 3; y += Math.sin(a) * 3;</pre></div></details></article>
+
+    <article id="photo"><div class="stage"><canvas id="img" role="img" aria-label="加工した画像"></canvas></div><div class="body">
+      <h3>写真をその場で加工</h3><p>手持ちの写真を選んで試せます。計算はスマホの中で終わり、写真はどこにも送信しません。</p>
+      <div class="row" id="fx"><button data-f="dither">点描</button><button data-f="mosaic">モザイク</button><button data-f="edge">輪郭</button><button data-f="none">元の絵</button><label class="btn" for="file" style="flex:none">写真を選ぶ</label><input type="file" id="file" accept="image/*" hidden></div>
+      <div class="uses">使う技術:File API、ImageData</div></div>
+      <details><summary>引いてコードを見る</summary><div class="snip"><pre>const bmp = await createImageBitmap(input.files[0]);
+g.drawImage(bmp, 0, 0, W, H);
+const im = g.getImageData(0, 0, W, H), d = im.data;
+// 1画素 = 赤・緑・青・透明度 の4つの数
+for (let i = 0; i &lt; d.length; i += 4) {
+  const v = d[i] * .3 + d[i+1] * .59 + d[i+2] * .11;
+  d[i] = d[i+1] = d[i+2] = v;   // 白黒にする例
+}
+g.putImageData(im, 0, 0);</pre></div></details></article>
+  </div>
+</section>
+
+<section class="band">
+  <h2>しくみ</h2>
+  <p>見た目だけでなく、計算、音、保存まで入れれば、小さなアプリになります。</p>
+  <div class="grid">
+    <article id="physics"><div class="stage"><canvas id="cloth"></canvas><div class="msg">布を引っぱる。強く引くと破れる</div></div><div class="body">
+      <h3>布の物理シミュレーション</h3><p>点を糸でつなぎ、「糸の長さを元に戻す」計算を1コマに何度も繰り返すだけで、布らしく揺れます。</p>
+      <div class="row"><button id="clothReset">新しい布にする</button></div>
+      <div class="uses">使う技術:ベルレ積分、距離の拘束</div></div>
+      <details><summary>引いてコードを見る</summary><div class="snip"><pre>// 速度を持たず、前回の位置との差で動かす
+const vx = (p.x - p.ox) * .985, vy = (p.y - p.oy) * .985;
+p.ox = p.x; p.oy = p.y;
+p.x += vx; p.y += vy + gravity;
+
+// 糸が伸びたぶんを両端で半分ずつ戻す
+const dx = b.x - a.x, dy = b.y - a.y;
+const q = Math.hypot(dx, dy), f = (q - len) / q / 2;
+a.x += dx * f; a.y += dy * f;
+b.x -= dx * f; b.y -= dy * f;</pre></div></details></article>
+
+    <article id="sound"><div class="stage" id="seq"></div><div class="body">
+      <h3>音声ファイルなしの楽器</h3><p>太鼓もベースも、波形をその場で合成しています。マスを押してリズムを組めます。音量に注意してください。</p>
+      <div class="row"><button id="seqPlay">再生</button><label for="bpm"><span id="bpmT"></span><input type="range" id="bpm" min="70" max="170"></label></div>
+      <div class="uses">使う技術:Web Audio API、先読みスケジューラ</div></div>
+      <details><summary>引いてコードを見る</summary><div class="snip"><pre>// バスドラム: 高い音から低い音へ一気に下げる
+const o = ac.createOscillator(), v = ac.createGain();
+o.frequency.setValueAtTime(150, t);
+o.frequency.exponentialRampToValueAtTime(40, t + .12);
+v.gain.setValueAtTime(.9, t);
+v.gain.exponentialRampToValueAtTime(.001, t + .3);
+o.connect(v).connect(ac.destination);
+o.start(t); o.stop(t + .3);
+
+// スマホではボタンを押した時に音を有効にする
+button.onclick = () =&gt; ac.resume();</pre></div></details></article>
+
+    <article id="parallel"><div class="stage"><canvas id="mandel"></canvas><div class="msg" id="mandelMsg">計算の準備中</div></div><div class="body">
+      <h3>並列計算で図形を探検</h3><p>重い計算を画面とは別の場所に分けるので、計算中も操作が固まりません。絵をタップすると、そこを拡大します。</p>
+      <div class="row"><button id="one">1人で計算</button><button id="many">分担して計算</button><button id="zoomOut">最初に戻す</button></div>
+      <div class="uses">使う技術:Web Worker、Blob URL、マンデルブロ集合</div></div>
+      <details><summary>引いてコードを見る</summary><div class="snip"><pre>// 別ファイルなしでWorkerを作る(単一HTMLの定番技)
+const code = `onmessage = e =&gt; {
+  /* 重い計算 */
+  postMessage(result, [result.buffer]); // コピーせず渡す
+}`;
+const url = URL.createObjectURL(
+  new Blob([code], { type: 'text/javascript' }));
+const workers = Array.from(
+  { length: navigator.hardwareConcurrency || 2 },
+  () =&gt; new Worker(url));</pre></div></details></article>
+
+    <article id="formula"><div class="stage" id="sheet"></div><div class="body">
+      <h3>数式が動く表計算</h3><p>単価や数を変えると、黄色いマスが連動します。マスを選ぶと数式が見え、書き換えもできます。金額は見本です。</p>
+      <div class="row"><button id="sheetReset">見本に戻す</button></div>
+      <div class="uses">使う技術:構文解析、再帰、循環参照の検出</div></div>
+      <details><summary>引いてコードを見る</summary><div class="snip"><pre>// evalを使わず、文法どおりに読む(安全で直しやすい)
+const expr = () =&gt; {           // 足し算・引き算
+  let v = term();
+  while (/[+-]/.test(peek()))
+    v = next() === '+' ? v + term() : v - term();
+  return v;
+};
+const term = () =&gt; {           // 掛け算・割り算が先
+  let v = atom();
+  while (/[*\/]/.test(peek()))
+    v = next() === '*' ? v * atom() : v / atom();
+  return v;
+};</pre></div></details></article>
+
+    <article id="undo"><div class="stage"><canvas id="pix" role="img" aria-label="ドット絵の編集画面"></canvas></div><div class="body">
+      <h3>保存と取り消しができるドット絵</h3><p>変更前の状態を積んでおけば、取り消しは1つ戻すだけです。絵はこの端末に自動で保存されます。</p>
+      <div class="row" id="pal"></div><div class="row"><button id="undoB">取り消す</button><button id="redoB">やり直す</button><button id="clearB">全部消す</button></div>
+      <div class="uses">使う技術:状態の履歴、localStorage</div></div>
+      <details><summary>引いてコードを見る</summary><div class="snip"><pre>let now = load(), past = [], future = [];
+function change(next) {
+  past.push(now); future = []; now = next; save(); render();
+}
+function undo() {
+  if (!past.length) return;
+  future.push(now); now = past.pop(); save(); render();
+}
+// 保存は使えない環境もあるので必ずtryで囲む
+const save = () =&gt; { try {
+  localStorage.setItem('art', now);
+} catch {} };</pre></div></details></article>
+
+    <article id="play"><div class="stage"><canvas id="game"></canvas></div><div class="body">
+      <h3>30秒のねじ集めゲーム</h3><p>引き出しを左右に動かし、落ちてくるねじを受けます。黄色は3点、黒い鉄球は5点減ります。</p>
+      <div class="row"><button id="gameGo">始める</button><span id="gameMsg" role="status"></span></div>
+      <div class="uses">使う技術:ゲームループ、当たり判定、難易度の変化</div></div>
+      <details><summary>引いてコードを見る</summary><div class="snip"><pre>function frame(now) {
+  const dt = Math.min((now - last) / 1000, .05);
+  last = now;
+  for (const it of items) {
+    it.y += it.speed * dt;
+    if (it.y &gt; boxY &amp;&amp; Math.abs(it.x - boxX) &lt; boxW / 2)
+      { score += it.points; it.dead = true; }
+  }
+  items = items.filter(it =&gt; !it.dead &amp;&amp; it.y &lt; H + 20);
+  draw(); requestAnimationFrame(frame);
+}</pre></div></details></article>
+  </div>
+</section>
+
+<section class="band plain">
+  <h2>1ファイルに収める手法</h2>
+  <p>このページ自体で使っているやり方です。最後の1つだけは、使っていませんが定番です。</p>
+  <div class="how">
+    <div><h3>見えている間だけ動かす</h3><p>12個も動かすと重くなるので、画面の外に出た実演は止めています。電池の減りも抑えられます。</p><div class="snip"><pre>new IntersectionObserver(([e]) =&gt;
+  e.isIntersecting ? start() : stop()
+).observe(canvas);</pre></div></div>
+    <div><h3>1つ壊れても全体を止めない</h3><p>実演ごとにtryで囲みます。WebGLが使えない端末でも、残りの引き出しは動きます。</p><div class="snip"><pre>for (const demo of demos) {
+  try { demo(); }
+  catch (e) { console.error(e); }
+}</pre></div></div>
+    <div><h3>明暗の切り替えを1行ずつで書く</h3><p>端末のダークモードに合わせて色が変わります。色を変数にまとめると、直す場所も1か所で済みます。</p><div class="snip"><pre>:root {
+  color-scheme: light dark;
+  --card: light-dark(#fff, #241316);
+}</pre></div></div>
+    <div><h3>高精細な画面でぼやけさせない</h3><p>canvasは表示サイズより細かく描きます。倍率は2で頭打ちにすると、見た目と軽さを両立できます。</p><div class="snip"><pre>const d = Math.min(devicePixelRatio, 2);
+canvas.width  = W * d;
+canvas.height = H * d;
+g.setTransform(d, 0, 0, d, 0, 0);</pre></div></div>
+    <div><h3>動きが苦手な人に合わせる</h3><p>端末で「視差効果を減らす」を選んでいる人には、自動で動く演出を止めます。</p><div class="snip"><pre>const calm = matchMedia(
+  '(prefers-reduced-motion: reduce)').matches;
+if (!calm) requestAnimationFrame(loop);</pre></div></div>
+    <div><h3>大きな道具は外から借りる</h3><p>本格的な3Dや地図は、ライブラリを1行で読み込めます。版の番号は固定します。ただし圏外では動きません。</p><div class="snip"><pre>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"&gt;&lt;/script&gt;</pre></div></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>組み合わせると何が作れるか</h2>
+  <ul class="mix">
+    <li><b>音で光るビジュアル</b><span><a href="#sound">音</a><a href="#particle">粒子</a><a href="#shader">シェーダー</a></span></li>
+    <li><b>名前から作るアイコン</b><span><a href="#seed">生成アート</a><a href="#line">線画</a></span></li>
+    <li><b>割り勘・見積もり計算機</b><span><a href="#formula">表計算</a><a href="#undo">取り消し</a></span></li>
+    <li><b>写真のドット絵工房</b><span><a href="#photo">画像処理</a><a href="#undo">取り消し</a><a href="#parallel">並列計算</a></span></li>
+    <li><b>物理パズル</b><span><a href="#physics">物理</a><a href="#play">ゲーム</a><a href="#sound">音</a></span></li>
+    <li><b>触れる作品紹介ページ</b><span><a href="#solid">立体</a><a href="#line">線画</a><a href="#particle">粒子</a></span></li>
+  </ul>
+</section>
+
+<section class="band" style="background:var(--deep)">
+  <h2>単一HTMLだけでは難しいこと</h2>
+  <ul class="mix limits">
+    <li><b>ほかの人とのデータ共有</b><span>保存先はその端末だけです。共有するには、外部のデータベースが要ります。</span></li>
+    <li><b>秘密の鍵を隠すこと</b><span>中身は誰でも読めます。APIキーやパスワードは書かず、サーバー側に置きます。</span></li>
+    <li><b>閉じている間の処理</b><span>ページを閉じると止まります。定期実行はサーバーに任せます。</span></li>
+    <li><b>長い動画や大量の写真</b><span>埋め込むと容量が約1.3倍になり、開くのが遅くなります。別ファイルに分けます。</span></li>
+  </ul>
+</section>
+
+<script>
+{
+const $ = i => document.getElementById(i), TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ART = '............' + '..rr....rr..' + '.rrrr..rrrr.' + 'rrwrrrrrrrrr' + 'rwrrrrrrrrrr' + 'rrrrrrrrrrrr' + '.rrrrrrrrrr.' + '..rrrrrrrr..' + '...rrrrrr...' + '....rrrr....' + '.....rr.....' + '............';
+const CELLS = { A1: '品目', B1: '単価', C1: '数', D1: '小計', A2: '宿', B2: '11000', C2: '2', D2: '=B2*C2', A3: '昼ごはん', B3: '1200', C3: '2', D3: '=B3*C3', A4: 'おやつ', B4: '450', C4: '4', D4: '=B4*C4', A5: '合計', B5: '', C5: '', D5: '=SUM(D2:D4)', A6: '1人分', B6: '', C6: '', D6: '=D5/2' };
+const KEY = 'hikidashi-v1';
+
+function start(hot) {
+  let old = {}; try { old = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  const S = { word: '引き出し', seed: 'さざなみ', art: ART, cells: { ...CELLS }, seq: ['10001000', '00100010', '11111111', '10010010'], bpm: 112, best: 0, ...old, ...(hot && hot.S) };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  window.claude?.hot?.snapshot?.(() => ({ S }));
+
+  // 見えている間だけ動くcanvas
+  function stage(cv, o) {
+    const g = o.gl ? null : cv.getContext('2d'), s = { W: 0, H: 0, g, wake: 0, ptr: null };
+    let raf = 0, last = 0, seen = false;
+    const size = () => {
+      const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H || (W === s.W && H === s.H)) return;
+      const d = Math.min(devicePixelRatio || 1, o.max || 2); s.W = W; s.H = H;
+      cv.width = W * d; cv.height = H * d; g?.setTransform(d, 0, 0, d, 0, 0);
+      o.size?.(s); if (calm) for (let i = 0; i < (o.warm || 1); i++) o.step?.(s, 1 / 60); o.draw(s);
+    };
+    const loop = t => {
+      const dt = Math.min((t - last) / 1000, .05); last = t; o.step?.(s, dt); o.draw(s);
+      raf = !calm || t < s.wake ? requestAnimationFrame(loop) : 0;
+    };
+    const go = () => { if (!raf && seen && !document.hidden && s.W) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+    const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+    s.poke = (ms = 2500) => { s.wake = performance.now() + ms; go(); };
+    const at = e => { const r = cv.getBoundingClientRect(); s.ptr = { x: e.clientX - r.left, y: e.clientY - r.top, down: e.buttons > 0 }; s.poke(); };
+    cv.addEventListener('pointerdown', e => { at(e); o.down?.(s); });
+    cv.addEventListener('pointermove', at);
+    for (const n of ['pointerup', 'pointercancel', 'pointerleave']) cv.addEventListener(n, () => { s.ptr = null; o.up?.(s); });
+    const ro = new ResizeObserver(size); ro.observe(cv);
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) halt(); else if (!calm) go(); o.seen?.(s, seen); }); io.observe(cv);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else if (!calm) go(); });
+    size(); return s;
+  }
+
+  const demos = {
+    hero() {
+      let ps = [], P = null;
+      const aim = s => {
+        const c = document.createElement('canvas'), W = c.width = s.W | 0, H = c.height = s.H | 0, x = c.getContext('2d', { willReadFrequently: true });
+        const f = n => `${n}px "Dela Gothic One","Hiragino Sans",sans-serif`; x.font = f(100);
+        const ch = [...S.word], two = ch.length > 2 && W < H * 1.9, h = Math.ceil(ch.length / 2), rows = two ? [ch.slice(0, h).join(''), ch.slice(h).join('')] : [S.word];
+        const n = Math.min(H * (two ? .46 : .72), 100 * W * .94 / Math.max(...rows.map(r => x.measureText(r).width)));
+        x.font = f(n); x.textAlign = 'center'; x.textBaseline = 'middle'; rows.forEach((r, i) => x.fillText(r, W / 2, H / 2 + (i - (rows.length - 1) / 2) * n * 1.04));
+        const d = x.getImageData(0, 0, W, H).data; let gap = 3, t;
+        do { t = []; for (let y = 0; y < H; y += gap) for (let i = 0; i < W; i += gap) if (d[(y * W + i) * 4 + 3] > 128) t.push([i, y]); gap++; } while (t.length > 4200);
+        s.dot = gap - 1.6;
+        for (let i = t.length; i-- > 1;) { const j = Math.random() * (i + 1) | 0; [t[i], t[j]] = [t[j], t[i]]; }
+        while (ps.length < t.length) ps.push({ x: rnd(0, W), y: rnd(0, H), vx: 0, vy: 0, c: Math.random() < .16 });
+        ps.length = t.length; ps.forEach((p, i) => { p.tx = t[i][0]; p.ty = t[i][1]; p.vx += rnd(-260, 260); p.vy += rnd(-260, 260); });
+      };
+      P = stage($('hero'), { warm: 200, size: aim,
+        step(s, dt) {
+          const m = s.ptr, k = Math.exp(-6 * dt);
+          for (const p of ps) {
+            p.vx += (p.tx - p.x) * 42 * dt; p.vy += (p.ty - p.y) * 42 * dt;
+            if (m) { const dx = p.x - m.x, dy = p.y - m.y, q = dx * dx + dy * dy; if (q < 5000) { const f = (1 - q / 5000) * 5200 * dt / (Math.sqrt(q) + 1); p.vx += dx * f; p.vy += dy * f; } }
+            p.vx *= k; p.vy *= k; p.x += p.vx * dt; p.y += p.vy * dt;
+          }
+        },
+        draw({ g, W, H, dot }) { g.clearRect(0, 0, W, H); for (const c of [false, true]) { g.fillStyle = c ? '#ffd21f' : '#fff'; for (const p of ps) if (p.c === c) g.fillRect(p.x, p.y, dot, dot); } } });
+      const again = () => { if (!P.W) return; aim(P); if (calm) P.poke(2500); };
+      $('word').value = S.word;
+      $('wordForm').addEventListener('submit', e => { e.preventDefault(); S.word = $('word').value.trim() || '引き出し'; $('word').value = S.word; save(); $('word').blur(); load(); });
+      const load = () => { again(); document.fonts?.load('40px "Dela Gothic One"', S.word).then(f => f.length && again()).catch(() => {}); };
+      load();
+    },
+
+    burst() {
+      let ps = [], wait = 0; const cols = ['#ffd21f', '#ff5a5f', '#fff', '#ff9d6b'];
+      const pop = (x, y) => { const c = cols[Math.random() * 4 | 0]; for (let i = 0; i < 90 && ps.length < 700; i++) { const a = rnd(0, TAU), v = rnd(30, 230); ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.9, 1.7), c }); } };
+      stage($('burst'), { warm: 30, down: s => pop(s.ptr.x, s.ptr.y),
+        step(s, dt) { if ((wait -= dt) < 0) { wait = 1.3; pop(rnd(.2, .8) * s.W, rnd(.2, .55) * s.H); }
+          const k = Math.exp(-1.6 * dt); for (const p of ps) { p.vx *= k; p.vy = p.vy * k + 70 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; } ps = ps.filter(p => p.life > 0); },
+        draw({ g, W, H }) { g.globalAlpha = calm ? 1 : .3; g.fillStyle = '#1c0a0d'; g.fillRect(0, 0, W, H); for (const p of ps) { g.globalAlpha = Math.min(1, p.life); g.fillStyle = p.c; g.fillRect(p.x, p.y, 2.6, 2.6); } g.globalAlpha = 1; } });
+    },
+
+    shader() {
+      const cv = $('shade'), gl = cv.getContext('webgl'); if (!gl) { $('shadeMsg').textContent = 'この端末ではWebGLを使えません'; return; }
+      const mk = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
+      const p = gl.createProgram();
+      gl.attachShader(p, mk(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+      gl.attachShader(p, mk(gl.FRAGMENT_SHADER, `precision highp float;uniform vec2 r,m;uniform float t,k;
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float map(vec3 p){float d=length(p)-.55;for(int i=0;i<4;i++){float f=float(i)*1.7+t*.7;d=smin(d,length(p-vec3(cos(f),sin(f*1.3)*.75,sin(f)*.6)*1.05)-.33,k);}return d;}
+void main(){vec2 u=(gl_FragCoord.xy*2.-r)/min(r.x,r.y);vec3 o=vec3(0.,0.,-3.4),d=normalize(vec3(u,2.2));float s=0.,e=0.;
+for(int i=0;i<48;i++){e=map(o+d*s);if(e<.002||s>6.)break;s+=e;}
+vec3 c=mix(vec3(.23,.03,.06),vec3(.08,.02,.03),length(u)*.6);
+if(s<6.){vec3 p=o+d*s;vec2 h=vec2(.004,0.);vec3 n=normalize(vec3(map(p+h.xyy)-map(p-h.xyy),map(p+h.yxy)-map(p-h.yxy),map(p+h.yyx)-map(p-h.yyx)));
+vec3 l=normalize(vec3(m,-1.));float q=max(dot(n,l),0.),f=pow(1.-max(dot(n,-d),0.),3.);
+c=mix(vec3(.45,.02,.07),vec3(.95,.13,.17),q)+vec3(1.,.82,.2)*f*.8+pow(max(dot(reflect(d,n),l),0.),40.)*.9;}
+gl_FragColor=vec4(c,1.);}`));
+      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error('link'); gl.useProgram(p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a');
+      gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
+      const u = n => gl.getUniformLocation(p, n), U = { r: u('r'), m: u('m'), t: u('t'), k: u('k') }; let t = 2, m = [-.6, .7];
+      const s = stage(cv, { gl: 1, max: 1, step(s, dt) { t += dt; if (s.ptr) m = [(s.ptr.x / s.W * 2 - 1) * 1.6, -(s.ptr.y / s.H * 2 - 1) * 1.6]; },
+        draw() { gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.r, cv.width, cv.height); gl.uniform2f(U.m, ...m); gl.uniform1f(U.t, t); gl.uniform1f(U.k, $('melt').value / 100); gl.drawArrays(gl.TRIANGLES, 0, 3); } });
+      $('melt').addEventListener('input', () => s.poke(300));
+    },
+
+    cube() {
+      const box = $('cubeBox'), c = $('cube'); let ry = 34, rx = -24, from = null, seen = false, raf = 0;
+      const put = () => { c.style.setProperty('--ry', ry + 'deg'); c.style.setProperty('--rx', rx + 'deg'); };
+      const ex = () => c.style.setProperty('--o', $('explode').value + 'px'); $('explode').addEventListener('input', ex); ex();
+      const spin = () => { if (!from) { ry += .35; put(); } raf = seen ? requestAnimationFrame(spin) : 0; };
+      box.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY, ry, rx]; box.setPointerCapture(e.pointerId); });
+      box.addEventListener('pointermove', e => { if (!from) return; ry = from[2] + (e.clientX - from[0]) * .6; rx = Math.max(-80, Math.min(80, from[3] - (e.clientY - from[1]) * .4)); put(); });
+      for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => from = null);
+      const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf && !calm) spin(); }); io.observe(box);
+    },
+
+    line() {
+      const ps = [...$('bike').querySelectorAll('[pathLength]')], r = $('draw'); let raf = 0;
+      const put = () => { const v = r.value / 100 * ps.length; ps.forEach((p, i) => { const q = Math.max(0, Math.min(1, v - i)); p.style.strokeDasharray = '1 1'; p.style.strokeDashoffset = 1 - q; p.style.opacity = q ? 1 : 0; }); };
+      const run = () => { cancelAnimationFrame(raf); const t0 = performance.now(); const f = t => { r.value = Math.min(100, (t - t0) / 32); put(); if (r.value < 100) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); };
+      r.addEventListener('input', () => { cancelAnimationFrame(raf); put(); }); $('redraw').addEventListener('click', run); put();
+      if (!calm) { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); run(); } }, { threshold: .6 }); io.observe($('bike')); }
+    },
+
+    flow() {
+      const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      const pals = [['#1c0a0d', '#ffd21f', '#ff5a5f', '#ffffff'], ['#fff3d6', '#d2162b', '#22090d', '#f08a24'], ['#10243f', '#7fd4ff', '#ffffff', '#ff7d6b'], ['#ffd21f', '#d2162b', '#22090d', '#ffffff']];
+      const cv = $('flow'), g = cv.getContext('2d');
+      const draw = () => {
+        const W = 640, H = 420; cv.width = W * 2; cv.height = H * 2; g.scale(2, 2); cv.style.objectFit = 'cover';
+        let h = 2166136261; for (const c of S.seed) h = Math.imul(h ^ c.codePointAt(0), 16777619);
+        const R = rng(h), pal = pals[R() * 4 | 0], lat = Array.from({ length: 4096 }, R), sc = .003 + R() * .006;
+        const at = (x, y) => lat[(y & 63) * 64 + (x & 63)], sm = t => t * t * (3 - 2 * t);
+        const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = sm(x - i), v = sm(y - j); return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v; };
+        g.fillStyle = pal[0]; g.fillRect(0, 0, W, H); g.lineCap = 'round';
+        for (let n = 0; n < 1100; n++) { let x = R() * W, y = R() * H; g.strokeStyle = pal[1 + (R() * 3 | 0)]; g.lineWidth = .6 + R() ** 4 * 7; g.globalAlpha = .75; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 40; k++) { const a = noise(x * sc + 9, y * sc + 9) * Math.PI * 4; x += Math.cos(a) * 3; y += Math.sin(a) * 3; g.lineTo(x, y); } g.stroke(); }
+        g.globalAlpha = 1;
+      };
+      const i = $('seedIn'); i.value = S.seed; draw();
+      i.addEventListener('input', () => { S.seed = i.value; save(); draw(); });
+      const names = ['さざなみ', '夕立', '金魚', '鉄道', '稲妻', '織物', '珊瑚', '花吹雪', '地層', '渡り鳥'];
+      $('nextSeed').addEventListener('click', () => { S.seed = i.value = names[Math.random() * names.length | 0] + (Math.random() * 1000 | 0); save(); draw(); });
+    },
+
+    photo() {
+      const cv = $('img'), g = cv.getContext('2d', { willReadFrequently: true }), W = cv.width = 480, H = cv.height = 330; cv.style.objectFit = 'cover';
+      const src = document.createElement('canvas'); src.width = W; src.height = H; const x = src.getContext('2d'); let fx = 'dither';
+      const gr = (a, b, y0, y1) => { const q = x.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, a); q.addColorStop(1, b); return q; };
+      x.fillStyle = gr('#3a1f5c', '#ff9d6b', 0, 220); x.fillRect(0, 0, W, H); x.fillStyle = '#ffe58a'; x.beginPath(); x.arc(330, 150, 42, 0, TAU); x.fill();
+      x.fillStyle = gr('#7a3b62', '#b3565f', 90, 220); x.beginPath(); x.moveTo(-10, 220); x.lineTo(150, 78); x.lineTo(182, 96); x.lineTo(200, 84); x.lineTo(350, 220); x.fill();
+      x.fillStyle = '#ffeae0'; x.beginPath(); x.moveTo(150, 78); x.lineTo(110, 114); x.lineTo(134, 108); x.lineTo(156, 124); x.lineTo(180, 108); x.lineTo(226, 107); x.lineTo(200, 84); x.lineTo(182, 96); x.fill();
+      x.fillStyle = gr('#d9776a', '#2b1a45', 215, H); x.fillRect(0, 215, W, H); x.fillStyle = '#ffe58a'; for (let i = 0; i < 9; i++) x.fillRect(330 - 40 + i * 3, 224 + i * 11, 80 - i * 6, 3);
+      x.fillStyle = '#1d0f2b'; x.beginPath(); x.moveTo(90, 262); x.lineTo(190, 262); x.lineTo(172, 282); x.lineTo(106, 282); x.fill(); x.beginPath(); x.moveTo(140, 256); x.lineTo(140, 190); x.lineTo(184, 256); x.fill();
+      const run = () => {
+        const im = x.getImageData(0, 0, W, H), d = im.data, L = new Float32Array(W * H); for (let i = 0; i < L.length; i++) L[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11;
+        if (fx === 'mosaic') { const n = 12; for (let y = 0; y < H; y += n) for (let i = 0; i < W; i += n) { const s = [0, 0, 0]; let c = 0; for (let b = y; b < Math.min(H, y + n); b++) for (let a = i; a < Math.min(W, i + n); a++) { const k = (b * W + a) * 4; for (let q = 0; q < 3; q++) s[q] += d[k + q]; c++; } for (let b = y; b < Math.min(H, y + n); b++) for (let a = i; a < Math.min(W, i + n); a++) for (let q = 0; q < 3; q++) d[(b * W + a) * 4 + q] = s[q] / c; } }
+        if (fx === 'dither') { const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const k = y * W + i, v = L[((y >> 1) * 2) * W + ((i >> 1) * 2)] / 255 * 1.05, on = v > (B[(y >> 1 & 3) * 4 + (i >> 1 & 3)] + .5) / 16; d.set(on ? [255, 210, 31] : [105, 10, 28], k * 4); } }
+        if (fx === 'edge') for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const k = y * W + i, v = i && y && i < W - 1 && y < H - 1 ? Math.min(1, Math.hypot(L[k + 1] - L[k - 1], L[k + W] - L[k - W]) / 60) : 0; d.set([28 + v * 227, 10 + v * 230, 13 + v * 220], k * 4); }
+        g.putImageData(im, 0, 0); for (const b of $('fx').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.f === fx);
+      };
+      $('fx').addEventListener('click', e => { const f = e.target.dataset.f; if (f) { fx = f; run(); } });
+      $('file').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const u = URL.createObjectURL(f), i = new Image(); i.onload = () => { const k = Math.max(W / i.width, H / i.height); x.drawImage(i, (W - i.width * k) / 2, (H - i.height * k) / 2, i.width * k, i.height * k); URL.revokeObjectURL(u); run(); }; i.onerror = () => URL.revokeObjectURL(u); i.src = u; e.target.value = ''; });
+      run();
+    },
+
+    cloth() {
+      const C = 25, R = 15; let ps, ls, len, held = null, acc = 0, time = 0;
+      const make = s => { len = Math.min(s.W * .84 / (C - 1), 15); const x0 = (s.W - len * (C - 1)) / 2; ps = []; ls = []; held = null;
+        for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) { const p = { x: x0 + x * len, y: 22 + y * len, pin: !y && x % 4 === 0 }; p.ox = p.x; p.oy = p.y; ps.push(p); if (x) ls.push([ps[y * C + x - 1], p]); if (y) ls.push([ps[(y - 1) * C + x], p]); } };
+      const s = stage($('cloth'), { warm: 60, size: make,
+        down(s) { let b = 1600; for (const p of ps) { const q = (p.x - s.ptr.x) ** 2 + (p.y - s.ptr.y) ** 2; if (q < b && !p.pin) { b = q; held = p; } } }, up() { held = null; },
+        step(s, dt) { acc += dt; while (acc > 1 / 61) { acc -= 1 / 60; time += 1 / 60;
+          for (const p of ps) { if (p.pin) continue; const vx = (p.x - p.ox) * .985, vy = (p.y - p.oy) * .985; p.ox = p.x; p.oy = p.y; p.x += vx + Math.sin(time * 1.4 + p.y * .02) * .035; p.y += vy + .16; }
+          for (let k = 0; k < 5; k++) { if (held && s.ptr) { held.x = s.ptr.x; held.y = s.ptr.y; } for (const l of ls) { const [a, b] = l, dx = b.x - a.x, dy = b.y - a.y, q = Math.hypot(dx, dy) || 1; if (q > len * 5) { l.cut = 1; continue; } const f = (q - len) / q / (a.pin || b.pin ? 1 : 2); if (!a.pin) { a.x += dx * f; a.y += dy * f; } if (!b.pin) { b.x -= dx * f; b.y -= dy * f; } } ls = ls.filter(l => !l.cut); } } },
+        draw({ g, W, H }) { g.clearRect(0, 0, W, H); g.strokeStyle = '#ff5a5f'; g.lineWidth = 1.8; g.beginPath(); for (const [a, b] of ls) { g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); } g.stroke(); g.fillStyle = '#ffd21f'; for (const p of ps) if (p.pin) { g.beginPath(); g.arc(p.x, p.y, 4, 0, TAU); g.fill(); } } });
+      $('clothReset').addEventListener('click', () => { make(s); s.poke(); });
+    },
+
+    sound() {
+      const box = $('seq'), names = ['バスドラム', 'スネア', 'ハイハット', 'ベース'], notes = [55, 55, 82.4, 55, 65.4, 65.4, 98, 73.4];
+      box.innerHTML = names.map((n, r) => `<span>${n}</span><div>${[...S.seq[r]].map((v, i) => `<button data-r="${r}" data-i="${i}" aria-label="${n} ${i + 1}拍" aria-pressed="${v === '1'}"></button>`).join('')}</div>`).join('');
+      box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { r, i } = b.dataset, a = [...S.seq[r]]; a[i] = a[i] === '1' ? '0' : '1'; S.seq[r] = a.join(''); b.setAttribute('aria-pressed', a[i] === '1'); save(); });
+      const bpm = $('bpm'), lab = () => $('bpmT').textContent = `速さ 毎分${S.bpm}拍`; bpm.value = S.bpm; lab(); bpm.addEventListener('input', () => { S.bpm = +bpm.value; lab(); save(); });
+      let ac, out, hiss, timer = 0, next = 0, step = 0;
+      const tone = (t, f0, f1, v, d, type = 'sine') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d * .4); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d); };
+      const noise = (t, hz, v, d) => { const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = hiss; f.type = 'highpass'; f.frequency.value = hz; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + d); };
+      const play = [t => tone(t, 150, 40, .9, .3), t => { noise(t, 1200, .5, .18); tone(t, 220, 140, .3, .12); }, t => noise(t, 7000, .22, .05), (t, i) => tone(t, notes[i], notes[i], .28, .26, 'triangle')];
+      const tick = () => { while (next < ac.currentTime + .12) { const i = step, t = next; S.seq.forEach((r, k) => r[i] === '1' && play[k](t, i)); setTimeout(() => { for (const b of box.querySelectorAll('button')) b.classList.toggle('now', !!timer && +b.dataset.i === i); }, (t - ac.currentTime) * 1000); step = (step + 1) % 8; next += 30 / S.bpm; } };
+      const stop = () => { clearInterval(timer); timer = 0; $('seqPlay').textContent = '再生'; for (const b of box.querySelectorAll('.now')) b.classList.remove('now'); };
+      $('seqPlay').addEventListener('click', async () => { if (timer) return stop();
+        try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = .6; out.connect(g).connect(ac.destination); hiss = ac.createBuffer(1, ac.sampleRate * .3, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+          await ac.resume(); step = 0; next = ac.currentTime + .06; timer = setInterval(tick, 25); $('seqPlay').textContent = '止める'; } catch { $('seqPlay').textContent = '音を出せません'; } });
+      document.addEventListener('visibilitychange', () => document.hidden && timer && stop());
+    },
+
+    mandel() {
+      const cv = $('mandel'), g = cv.getContext('2d'), msg = $('mandelMsg'), W = cv.width = 720, H = cv.height = 480, N = Math.max(2, Math.min(navigator.hardwareConcurrency || 2, 6)); cv.style.objectFit = 'cover';
+      const code = `onmessage=e=>{const{y0,n,W,H,cx,cy,s,job}=e.data,M=700,o=new Uint8ClampedArray(W*n*4);for(let j=0;j<n;j++)for(let i=0;i<W;i++){const a=cx+(i-W/2)*s,b=cy+(y0+j-H/2)*s;let x=0,y=0,k=0;while(k<M&&x*x+y*y<64){const t=x*x-y*y+a;y=2*x*y+b;x=t;k++}const p=(j*W+i)*4;if(k<M){const v=Math.log2(k+2-Math.log2(Math.log2(x*x+y*y)/2))*.9;o[p]=30+225*(.5-.5*Math.cos(v*2));o[p+1]=8+205*Math.pow(.5-.5*Math.cos(v*2),3);o[p+2]=14+60*Math.pow(.5-.5*Math.cos(v*2+.6),4)}else{o[p]=20;o[p+1]=4;o[p+2]=8}o[p+3]=255}postMessage({y0,n,job,o},[o.buffer])}`;
+      let ws = null, job = 0, view = { cx: -.65, cy: 0, s: 3.4 / W }, t0, left, rows, live = N;
+      $('many').textContent = `${N}人で分担`; const HOME = { ...view };
+      const feed = w => { if (rows < H) { const n = Math.min(16, H - rows); w.postMessage({ y0: rows, n, W, H, ...view, job }); rows += n; } };
+      const run = k => { if (!ws) { const u = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); ws = Array.from({ length: N }, () => { const w = new Worker(u); w.onerror = () => msg.textContent = 'この環境では並列計算を使えません'; w.onmessage = ({ data: d }) => { if (d.job !== job) return; g.putImageData(new ImageData(d.o, W, d.n), 0, d.y0); left -= d.n; if (left) feed(w); else msg.textContent = `${live}人で ${Math.round(performance.now() - t0)} ミリ秒`; }; return w; }); }
+        live = k; job++; rows = 0; left = H; t0 = performance.now(); msg.textContent = `${k}人で計算中`; ws.slice(0, k).forEach(feed); };
+      $('one').addEventListener('click', () => run(1)); $('many').addEventListener('click', () => run(N)); $('zoomOut').addEventListener('click', () => { view = { ...HOME }; run(N); });
+      cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), k = Math.max(r.width / W, r.height / H), s = view.s; view = { cx: view.cx + (e.clientX - r.left - r.width / 2) / k * s, cy: view.cy + (e.clientY - r.top - r.height / 2) / k * s, s: Math.max(s / 3, 1e-15) }; run(N); });
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); run(N); } }, { rootMargin: '200px' }); io.observe(cv);
+    },
+
+    sheet() {
+      const box = $('sheet'), cols = 'ABCD';
+      const val = (id, path = []) => { if (path.includes(id)) throw Error('循環'); const v = S.cells[id]; if (v === undefined) throw Error('範囲外'); if (v[0] !== '=') return v.trim() !== '' && !isNaN(v) ? +v : v;
+        const tk = v.slice(1).toUpperCase().match(/SUM|[A-Z]+\d+|\d+\.?\d*|\S/g) || []; let i = 0; const peek = () => tk[i] || '', next = () => tk[i++], sub = r => val(r, [...path, id]), num = r => { const q = sub(r); if (q === '') return 0; if (typeof q !== 'number') throw Error('文字'); return q; }, need = c => { if (next() !== c) throw Error('式'); };
+        const atom = () => { const t = next(); if (t === '-') return -atom(); if (t === '(') { const q = expr(); need(')'); return q; } if (t === 'SUM') { need('('); const a = next(); need(':'); const b = next(); need(')'); if (!/^[A-D][1-6]$/.test(a) || !/^[A-D][1-6]$/.test(b)) throw Error('範囲'); let q = 0; for (let c = cols.indexOf(a[0]); c <= cols.indexOf(b[0]); c++) for (let r = +a[1]; r <= +b[1]; r++) { const z = sub(cols[c] + r); if (typeof z === 'number') q += z; } return q; } if (/^[A-Z]+\d+$/.test(t)) return num(t); if (t && !isNaN(t)) return +t; throw Error('式'); };
+        const term = () => { let q = atom(); while (/^[*\/]$/.test(peek())) q = next() === '*' ? q * atom() : q / atom(); return q; };
+        const expr = () => { let q = term(); while (/^[+-]$/.test(peek())) q = next() === '+' ? q + term() : q - term(); return q; };
+        const q = expr(); if (i < tk.length) throw Error('式'); if (!isFinite(q)) throw Error('÷0'); return q; };
+      let h = '<span></span>' + [...cols].map(c => `<span>${c}</span>`).join(''); for (let r = 1; r < 7; r++) h += `<span>${r}</span>` + [...cols].map(c => `<input type="text" id="c${c}${r}" aria-label="${c}${r}" autocomplete="off" autocapitalize="off">`).join(''); box.innerHTML = h;
+      const ins = [...box.querySelectorAll('input')], show = () => ins.forEach(e => { if (e === document.activeElement) return; const id = e.id.slice(1); let v; try { v = val(id); } catch (x) { v = '#' + x.message; } e.value = typeof v === 'number' ? v.toLocaleString('ja-JP', { maximumFractionDigits: 2 }) : v; e.classList.toggle('f', S.cells[id][0] === '='); e.classList.toggle('n', typeof v === 'number'); });
+      box.addEventListener('focusin', e => { if (e.target.id) { e.target.value = S.cells[e.target.id.slice(1)]; e.target.select(); } });
+      box.addEventListener('input', e => { S.cells[e.target.id.slice(1)] = e.target.value; save(); show(); });
+      box.addEventListener('focusout', () => setTimeout(show)); box.addEventListener('keydown', e => e.key === 'Enter' && !e.isComposing && e.target.blur());
+      $('sheetReset').addEventListener('click', () => { S.cells = { ...CELLS }; save(); show(); }); show();
+    },
+
+    pix() {
+      const cv = $('pix'), g = cv.getContext('2d'), N = 12, C = { r: ['赤', '#e8303f'], y: ['黄', '#ffd21f'], w: ['白', '#ffffff'], b: ['青', '#3a8dff'], k: ['黒', '#000000'], '.': ['消しゴム', '#3a1a20'] };
+      let past = [], fut = [], col = 'y', base = null; cv.width = cv.height = 480;
+      const draw = () => { g.fillStyle = '#1c0a0d'; g.fillRect(0, 0, 480, 480); [...S.art].forEach((c, i) => { g.fillStyle = C[c][1]; g.fillRect(i % N * 40 + 1, (i / N | 0) * 40 + 1, 38, 38); }); $('undoB').disabled = !past.length; $('redoB').disabled = !fut.length; $('pal').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === col)); };
+      $('pal').innerHTML = Object.entries(C).map(([k, [n, c]]) => `<button data-c="${k}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('');
+      $('pal').addEventListener('click', e => { if (e.target.dataset.c) { col = e.target.dataset.c; draw(); } });
+      const put = e => { if (base === null) return; const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * N); if (x < 0 || y < 0 || x >= N || y >= N) return; const i = y * N + x; S.art = S.art.slice(0, i) + col + S.art.slice(i + 1); draw(); };
+      const done = () => { if (base !== null && base !== S.art) { past.push(base); fut = []; save(); } base = null; draw(); };
+      cv.addEventListener('pointerdown', e => { base = S.art; cv.setPointerCapture(e.pointerId); put(e); }); cv.addEventListener('pointermove', put); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, done);
+      const move = (a, b) => { if (!a.length) return; b.push(S.art); S.art = a.pop(); save(); draw(); };
+      $('undoB').addEventListener('click', () => move(past, fut)); $('redoB').addEventListener('click', () => move(fut, past));
+      $('clearB').addEventListener('click', () => { base = S.art; S.art = '.'.repeat(N * N); done(); }); draw();
+    },
+
+    game() {
+      let on = false, left = 30, score = 0, items = [], bx = 0, wait = 0, pop = [];
+      const msg = $('gameMsg'), tell = t => msg.textContent = t; tell(S.best ? `最高 ${S.best}点` : 'まだ記録はありません');
+      const BW = 84, s = stage($('game'), { size(s) { bx = s.W / 2; if (!items.length) items = [[.2, .3, 1], [.42, .55, 3], [.63, .22, 1], [.82, .5, -5]].map(([x, y, p]) => ({ x: x * s.W, y: y * s.H, p, v: 0, a: x * 9 })); },
+        step(s, dt) { pop = pop.filter(p => (p.t -= dt) > 0); if (!on) return; s.wake = performance.now() + 500;
+          if (s.ptr) bx += (Math.max(BW / 2, Math.min(s.W - BW / 2, s.ptr.x)) - bx) * (1 - Math.exp(-22 * dt));
+          left -= dt; const hard = 1 - left / 30; if ((wait -= dt) < 0) { wait = .62 - hard * .32; const q = Math.random(); items.push({ x: rnd(20, s.W - 20), y: -16, p: q < .2 ? -5 : q < .38 ? 3 : 1, v: rnd(120, 180) + hard * 150, a: rnd(0, 6) }); }
+          const top = s.H - 50; for (const i of items) { const was = i.y; i.y += i.v * dt; i.a += dt * 3; if (was <= top && i.y > top && Math.abs(i.x - bx) < BW / 2 + 5) { i.dead = 1; score = Math.max(0, score + i.p); pop.push({ x: i.x, y: top - 12, s: (i.p > 0 ? '+' : '') + i.p, t: .7 }); } } items = items.filter(i => !i.dead && i.y < s.H + 20);
+          if (left <= 0) { on = false; const rec = score > S.best; if (rec) { S.best = score; save(); } tell(rec ? `${score}点、新記録です` : `${score}点(最高 ${S.best}点)`); $('gameGo').textContent = 'もう一度'; } },
+        draw({ g, W, H }) { g.fillStyle = '#3b141b'; g.fillRect(0, 0, W, H); g.fillStyle = '#4b1c25'; for (let y = 18; y < H; y += 26) for (let x = 14; x < W; x += 26) g.fillRect(x, y, 4, 4);
+          for (const i of items) { g.save(); g.translate(i.x, i.y); if (i.p < 0) { g.fillStyle = '#0c0506'; g.beginPath(); g.arc(0, 0, 13, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#fff9'; g.beginPath(); g.arc(-4, -5, 3, 0, TAU); g.fill(); } else { g.rotate(Math.sin(i.a) * .6); const c = i.p > 1 ? ['#ffd21f', '#b98b00'] : ['#eef1f3', '#8f969d']; g.fillStyle = c[1]; g.fillRect(-4, -4, 8, 21); g.fillStyle = c[0]; for (let k = 0; k < 4; k++) g.fillRect(-5, k * 5 - 1, 10, 2.5); g.beginPath(); g.roundRect(-10, -12, 20, 9, 3); g.fill(); g.fillStyle = c[1]; g.fillRect(-6, -9, 12, 2.5); } g.restore(); }
+          const y = H - 50; g.fillStyle = '#7d0b18'; g.beginPath(); g.roundRect(bx - BW / 2, y, BW, 12, 3); g.fill(); g.fillStyle = '#e3263a'; g.beginPath(); g.roundRect(bx - BW / 2 - 4, y + 7, BW + 8, 34, 6); g.fill(); g.fillStyle = '#ff7480'; g.fillRect(bx - BW / 2, y + 8, BW, 2); g.fillStyle = '#d5dade'; g.beginPath(); g.roundRect(bx - 20, y + 20, 40, 8, 4); g.fill();
+          g.fillStyle = '#ffd21f'; g.font = '900 20px sans-serif'; g.textAlign = 'center'; for (const p of pop) g.fillText(p.s, p.x, p.y - (0.7 - p.t) * 40);
+          g.fillStyle = '#fff'; g.font = '700 17px "Zen Kaku Gothic New",sans-serif'; if (on || score) { g.textAlign = 'left'; g.fillText(score + '点', 14, 28); g.textAlign = 'right'; g.fillText('残り ' + Math.max(0, Math.ceil(left)) + '秒', W - 14, 28); } } });
+      const go = () => { on = true; left = 30; score = 0; items = []; wait = 0; tell('引き出しを動かしてください'); $('gameGo').textContent = '最初から'; s.poke(); };
+      $('gameGo').addEventListener('click', go);
+      const key = e => { if (!on || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); bx = Math.max(BW / 2, Math.min(s.W - BW / 2, bx + (e.key === 'ArrowLeft' ? -34 : 34))); }; $('play').addEventListener('keydown', key);
+    }
+  };
+  for (const [n, f] of Object.entries(demos)) { try { f(); } catch (e) { console.error(n, e); } }
+
+  for (const s of document.querySelectorAll('.snip')) { const b = document.createElement('button'); b.textContent = 'コピー'; b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(s.querySelector('pre').textContent); b.textContent = 'コピーしました'; } catch { getSelection().selectAllChildren(s.querySelector('pre')); b.textContent = '選択しました'; } setTimeout(() => b.textContent = 'コピー', 1800); }); s.append(b); }
+}
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
