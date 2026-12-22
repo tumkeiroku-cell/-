@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>見える電気のきほん</title>
+<meta name="claude:search" content="電気の基礎を3Dの回路模型で学ぶ日本語の教材ページ。電線の中を動く電子を見ながら、電流、電圧、抵抗、オームの法則、電力と電気代、直列と並列、直流と交流、安全を順に読み、スイッチやつまみで試せる。深い青緑の画面に銅色の電線。Electricity basics 3D explainer, interactive circuit lesson, scrollytelling.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#0b5f6c,#06333b);--card:light-dark(#fff,#0a2126);--ink:light-dark(#0b2a30,#e9f6f7);--sub:light-dark(#46636a,#a5c3c8);--line:light-dark(#cfe0e3,#24474e);--soft:light-dark(#e4f3f4,#103138);--hot:#ff6b4a;--hotT:light-dark(#c23a1b,#ff9a80);--e:#8ff3ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--card);color:var(--ink);font:500 17px/1.8 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.25;margin:0;text-wrap:balance;word-break:auto-phrase}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(25px,3vw,34px)}
+p{margin:0;text-wrap:pretty}
+header{background:var(--sea);color:#fff;padding:26px max(16px,calc(50vw - 620px)) 12px}
+header p{max-width:40em;margin-top:6px}
+#stage{position:sticky;top:0;height:46vh;height:46svh;min-height:270px;background:var(--sea);overflow:hidden;z-index:2;color:#fff}
+#cv{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;transition:opacity .22s}
+.tag{position:absolute;left:0;top:0;font-size:14px;font-weight:700;line-height:1.3;background:#04272dcc;border-radius:6px;padding:3px 9px;white-space:nowrap;pointer-events:none}
+.tag.i{background:var(--hot);color:#2b0a02}.tag.e{background:var(--e);color:#04272d}
+#read{position:absolute;left:12px;top:10px;display:flex;gap:6px 16px;flex-wrap:wrap;font-weight:700;font-size:15px;pointer-events:none}
+#read b{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+#bar{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+#bar button{background:#04272dd9;color:#fff;border-color:#ffffff40;padding:0 13px}
+#wait{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+button{font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+:root[data-theme=dark] button[aria-pressed=true]{background:#8ff3ff;color:#04272d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button[aria-pressed=true]{background:#8ff3ff;color:#04272d}}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot);display:block}
+#text section{padding:38px 16px;border-bottom:1px solid var(--line);display:grid;gap:14px;max-width:680px;margin:auto;scroll-margin-top:46svh}
+.key{font-weight:800;font-size:19px;line-height:1.6;color:var(--hotT)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.box{background:var(--soft);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+.box label{font-weight:700}
+.note{font-size:15px;color:var(--sub)}
+.eq{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;font-weight:800;font-size:clamp(22px,5vw,30px);font-variant-numeric:tabular-nums}
+.eq small{font-size:15px}
+.m{display:grid;grid-template-columns:3.2em 1fr 4.6em;gap:10px;align-items:center;font-weight:700;font-variant-numeric:tabular-nums}
+.m i{display:block;height:16px;border-radius:8px;background:var(--line);overflow:hidden}.m i::before{content:"";display:block;height:100%;width:var(--w,0%);background:var(--c,#19a7b8);border-radius:8px}
+#wave{width:100%;height:110px;display:block;overflow:visible}
+ul{margin:0;padding-left:1.2em}li{margin:6px 0}
+#quiz{background:var(--sea);color:#fff;padding:44px max(16px,calc(50vw - 620px))}
+#quiz .g{display:grid;gap:26px 32px;margin-top:22px}
+#quiz h3{font-size:19px;line-height:1.5;margin:0 0 12px}
+#quiz button{display:block;width:100%;text-align:left;margin-bottom:8px}
+#quiz button.ok{background:var(--e);color:#04272d;border-color:var(--e)}#quiz button.ng{opacity:.6;text-decoration:line-through}
+#quiz p{min-height:3.6em}
+@media(min-width:900px){
+ #main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+ #stage{height:100vh}#text section{min-height:88vh;align-content:center;padding:40px max(24px,calc(50vw - 620px)) 40px 36px;scroll-margin-top:6vh;margin:0}
+ #quiz .g{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<header><h1>見える電気のきほん</h1><p>電気は目に見えません。だから、電線の中が見える模型で確かめましょう。</p></header>
+<main id="main">
+<div id="stage">
+  <canvas id="cv" role="img" aria-label="電池、電線、電球をつないだ立体の回路模型"></canvas>
+  <div id="tags"></div><div id="read"></div>
+  <div id="wait">3D模型を読み込んでいます</div>
+  <div id="bar"><button id="pause">止める</button><button id="prev" aria-label="前の話へ">前</button><button id="next" aria-label="次の話へ">次</button></div>
+</div>
+<div id="text">
+<section id="loop"><h2>電気は、輪になった道を回る</h2>
+  <p>電線の中には、もともと<b>電子</b>という小さな粒がぎっしり入っています。電池につなぐと、この粒が一斉に動きます。これが電気が流れるということです。</p>
+  <div class="row"><button id="sw" aria-pressed="true"></button></div>
+  <p class="key">1か所でも切れると、全部の電子が止まる。</p>
+  <p>電子の歩みは、1秒に1ミリにも届かないほどゆっくりです。それでもすぐ明かりがつくのは、輪の中の電子がほぼ同時に動き出すからです。模型では速く見せています。</p>
+  <p class="note">「電流の向き」は、電子が見つかる前にプラスからマイナスと決められました。そのため、電子の動きとは逆向きです。</p></section>
+<section id="volt"><h2>電圧は、電子を持ち上げる高さ</h2>
+  <p>模型を坂道に変えました。高いところほど、電子が大きなエネルギーを持っています。電池は電子を持ち上げるポンプ、電球はすべり台です。</p>
+  <div class="box"><span><b>電池の数を変える</b></span><div class="row" data-k="n"><button data-v="1">1本</button><button data-v="2">2本</button><button data-v="3">3本</button></div></div>
+  <p class="key">高く持ち上げるほど、勢いよく流れて明るく光る。</p>
+  <p>この高さの差が<b>電圧</b>で、単位はV(ボルト)です。乾電池は1本で1.5V、日本の家のコンセントは100Vです。</p></section>
+<section id="res"><h2>抵抗は、電子の通りにくさ</h2>
+  <p>電線の中を拡大しました。大きな球は金属の原子です。電子は、ふるえる原子にじゃまされながら進みます。</p>
+  <div class="box"><label for="r1">抵抗 <span class="rv"></span></label><input type="range" id="r1" data-r min="5" max="30" step="1"></div>
+  <p class="key">じゃまされるほど流れは減り、エネルギーは熱に変わる。</p>
+  <p>この通りにくさが<b>抵抗</b>で、単位はΩ(オーム)です。同じ材料なら、細くて長い線ほど大きくなります。トースターは、抵抗で出る熱でパンを焼いています。</p></section>
+<section id="ohm"><h2>3つの関係は、割り算1つ</h2>
+  <p>押す力が強いほど流れ、じゃまが多いほど流れにくい。これを式にしたのが<b>オームの法則</b>です。</p>
+  <div class="box"><div class="eq"><span><span id="eV"></span><small> 電圧</small></span>÷<span><span id="eR"></span><small> 抵抗</small></span>=<span><span id="eI"></span><small> 電流</small></span></div>
+    <div class="m">電圧<i id="mV"></i><span id="tV"></span></div><div class="m">抵抗<i id="mR"></i><span id="tR"></span></div><div class="m" style="--c:var(--hot)">電流<i id="mI"></i><span id="tI"></span></div></div>
+  <div class="box"><div class="row" data-k="n"><b>電池</b><button data-v="1">1本</button><button data-v="2">2本</button><button data-v="3">3本</button></div><label for="r2">抵抗 <span class="rv"></span></label><input type="range" id="r2" data-r min="5" max="30" step="1"></div>
+  <p class="key">電圧を2倍にすると電流も2倍。抵抗を2倍にすると電流は半分。</p>
+  <p class="note">電流の単位はA(アンペア)です。本物の電球は熱くなると抵抗が増えるので、ここでは一定として計算しています。</p></section>
+<section id="power"><h2>電力は、明るさや熱の強さ</h2>
+  <p>電圧と電流をかけたものが<b>電力</b>で、単位はW(ワット)です。電気代は、電力に使った時間をかけて決まります。</p>
+  <div class="box"><div class="row" id="app"><button data-w="8">LED電球 8W</button><button data-w="100">テレビ 100W</button><button data-w="1200">ドライヤー 1200W</button></div>
+    <label for="min">使う時間 <span id="minT"></span></label><input type="range" id="min" min="5" max="300" step="5">
+    <div class="eq"><span id="kwh"></span><span id="yen" style="color:var(--hotT)"></span></div></div>
+  <p class="key">短い時間でも、熱を出す道具は電気を多く使う。</p>
+  <p class="note">W数はおよその例です。電気代は1kWhあたり31円の目安で計算しました。実際の単価は契約によって違います。</p></section>
+<section id="two"><h2>つなぎ方で、明るさが変わる</h2>
+  <p>電球を2つに増やします。1本道に並べるのが<b>直列</b>、道を分けるのが<b>並列</b>です。</p>
+  <div class="row" data-k="wire"><button data-v="s">直列</button><button data-v="p">並列</button></div><div class="row"><button id="out" aria-pressed="false"></button></div>
+  <p class="key">直列は1つ外すと全部消える。並列は残りがそのまま光る。</p>
+  <p>家のコンセントは並列です。だから、テレビを消しても冷蔵庫は止まりません。ただし並列は、つなぐほど元の電線を流れる電流が増えます。</p></section>
+<section id="ac"><h2>コンセントの電気は、行ったり来たり</h2>
+  <p>電池の電気は一方向に流れる<b>直流</b>です。コンセントの電気は、向きが入れ替わり続ける<b>交流</b>です。</p>
+  <div class="row" data-k="ac"><button data-v="1">交流(コンセント)</button><button data-v="0">直流(電池)</button></div>
+  <svg id="wave" viewBox="0 0 400 110" preserveAspectRatio="none" role="img" aria-label="時間とともに変わる電流のグラフ"><path d="M0 55H400" stroke="var(--line)" stroke-width="2"/><path id="wp" fill="none" stroke="var(--hot)" stroke-width="4" vector-effect="non-scaling-stroke"/><path id="wd" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+  <p class="key">電子は1周しなくても、往復するだけで明かりをつけられる。</p>
+  <p>往復は東日本で1秒に50回、西日本で60回です。模型では、見えるように遅くしています。発電所から送る交流は電圧を変えやすく、スマホの充電器はそれを直流に直しています。</p></section>
+<section id="safe"><h2>近道ができると、危ない</h2>
+  <p>電球を通らない近道ができると、抵抗がほとんどないため、大量の電流が流れます。これが<b>ショート</b>です。電線が熱くなり、火事の原因になります。</p>
+  <div class="row"><button id="short"></button></div>
+  <p class="key">ブレーカーは、流れすぎに気づいて道を切る見張り役。</p>
+  <div class="box"><span><b>1か所のコンセントは、合計1500Wまで</b></span><div class="row" id="tap"><button data-w="1200">ドライヤー 1200W</button><button data-w="1250">電気ケトル 1250W</button><button data-w="50">ノートPC 50W</button></div><div class="m" id="tapM">合計<i></i><span></span></div><span id="tapT" role="status"></span></div>
+  <ul><li>ぬれた手でプラグに触らない。水で体に電気が流れやすくなります。</li><li>プラグのほこりを取る。湿気を吸うと火が出ることがあります。</li><li>コードを束ねたまま使わない。熱がこもります。</li></ul>
+  <p class="note">ショートの実験は、乾電池でもやけどの危険があります。模型の中だけで試してください。</p></section>
+</div>
+</main>
+<section id="quiz"><h2>伝わったか、3問で確かめる</h2><div class="g"></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), all = q => [...document.querySelectorAll(q)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const IDS = ['loop', 'volt', 'res', 'ohm', 'power', 'two', 'ac', 'safe'];
+function start(hot) {
+const S = { on: true, n: 1, r: 10, w: 1200, min: 10, wire: 's', out: false, ac: '1', tap: [1200, 50], ...(hot && hot.S) };
+window.claude?.hot?.snapshot?.(() => ({ S }));
+let chap = 'loop', paused = calm, shorted = false, trip = false, heat = 0;
+const V = () => S.n * 1.5, I = () => V() / S.r, f2 = v => v.toFixed(2);
+
+/* ---- 文字と操作 ---- */
+function ui() {
+  for (const g of all('[data-k]')) for (const b of g.querySelectorAll('button')) b.setAttribute('aria-pressed', String(S[g.dataset.k]) === b.dataset.v);
+  for (const r of all('[data-r]')) r.value = S.r; for (const r of all('.rv')) r.textContent = S.r + 'Ω';
+  $('sw').textContent = S.on ? 'スイッチを切る' : 'スイッチを入れる'; $('sw').setAttribute('aria-pressed', S.on);
+  $('eV').textContent = $('tV').textContent = V() + 'V'; $('eR').textContent = $('tR').textContent = S.r + 'Ω'; $('eI').textContent = $('tI').textContent = f2(I()) + 'A';
+  $('mV').style.setProperty('--w', V() / 4.5 * 100 + '%'); $('mR').style.setProperty('--w', S.r / 30 * 100 + '%'); $('mI').style.setProperty('--w', I() / .9 * 100 + '%');
+  for (const b of $('app').children) b.setAttribute('aria-pressed', +b.dataset.w === S.w);
+  const k = S.w / 1000 * S.min / 60; $('min').value = S.min; $('minT').textContent = (S.min >= 60 ? Math.floor(S.min / 60) + '時間' : '') + (S.min % 60 ? S.min % 60 + '分' : ''); $('kwh').textContent = k.toFixed(k < .1 ? 3 : 2) + 'kWh'; $('yen').textContent = '約' + (k * 31).toFixed(1) + '円';
+  $('out').textContent = S.out ? '電球を戻す' : '右の電球を外す'; if (S.wire === 'p') $('out').textContent = S.out ? '電球を戻す' : '手前の電球を外す';
+  $('out').setAttribute('aria-pressed', S.out);
+  $('short').textContent = trip ? 'ブレーカーを戻す' : shorted ? '電流が流れすぎています' : '近道を作ってみる';
+  const t = S.tap.reduce((a, b) => a + b, 0), over = t > 1500; for (const b of $('tap').children) b.setAttribute('aria-pressed', S.tap.includes(+b.dataset.w));
+  $('tapM').style.setProperty('--c', over ? 'var(--hot)' : '#19a7b8'); $('tapM').children[0].style.setProperty('--w', Math.min(100, t / 25) + '%'); $('tapM').children[1].textContent = t + 'W'; $('tapT').textContent = over ? `${t - 1500}W多すぎます。別のコンセントに分けましょう。` : '範囲内です。';
+  const w = []; for (let x = 0; x <= 400; x += 4) w.push(x + ' ' + (S.ac === '1' ? 55 - Math.sin(x / 400 * Math.PI * 4) * 42 : 22)); $('wp').setAttribute('d', 'M' + w.join('L'));
+  $('pause').textContent = paused ? '動かす' : '止める';
+  const h = { volt: 1, res: 1, ohm: 1, power: 1 }[chap]; $('read').innerHTML = h ? `<span>電圧 <b>${V()}V</b></span><span>電流 <b>${f2(I())}A</b></span>` + (chap === 'power' ? `<span>電力 <b>${f2(V() * I())}W</b></span>` : '') : '';
+}
+for (const g of all('[data-k]')) g.addEventListener('click', e => { const v = e.target.dataset.v; if (!v) return; S[g.dataset.k] = g.dataset.k === 'n' ? +v : v; S.on = true; ui(); });
+for (const r of all('[data-r]')) r.addEventListener('input', () => { S.r = +r.value; S.on = true; ui(); });
+$('sw').onclick = () => { S.on = !S.on; ui(); };
+$('app').onclick = e => { if (e.target.dataset.w) { S.w = +e.target.dataset.w; ui(); } };
+$('min').oninput = e => { S.min = +e.target.value; ui(); };
+$('out').onclick = () => { S.out = !S.out; ui(); };
+$('short').onclick = () => { if (trip) shorted = trip = false; else shorted = true; heat = 0; if (paused) paused = false; ui(); };
+$('tap').onclick = e => { const w = +e.target.dataset.w; if (w) { S.tap = S.tap.includes(w) ? S.tap.filter(x => x !== w) : [...S.tap, w]; ui(); } };
+$('pause').onclick = () => { paused = !paused; ui(); };
+
+const QS = [['電球が1つの回路で、電線が1か所切れました。どうなる?', ['切れた先だけ止まる', '全部の電子が止まる', '電池に近い側は流れる'], 1, '道が輪でなくなると、どこも流れません。'], ['電圧は同じまま、抵抗を2倍にしました。電流は?', ['2倍になる', '変わらない', '半分になる'], 2, '電流は電圧÷抵抗なので、割る数が2倍なら半分です。'], ['家のコンセントは、どのつなぎ方?', ['並列', '直列', '部屋ごとに違う'], 0, '道が分かれているので、1つ消してもほかは動き続けます。']];
+document.querySelector('#quiz .g').innerHTML = QS.map((q, i) => `<div data-q="${i}"><h3>${q[0]}</h3>${q[1].map((a, j) => `<button data-a="${j}">${a}</button>`).join('')}<p role="status"></p></div>`).join('');
+$('quiz').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const d = b.closest('[data-q]'), q = QS[d.dataset.q], ok = +b.dataset.a === q[2]; b.className = ok ? 'ok' : 'ng'; d.querySelector('p').textContent = ok ? '正解です。' + q[3] : 'おしい。もう一度選んでみましょう。'; });
+const go = d => { const i = clamp(IDS.indexOf(chap) + d, 0, 7); $(IDS[i]).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); };
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
+addEventListener('keydown', e => { if (/INPUT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+ui();
+
+/* ---- 3D ---- */
+try { if (!window.THREE) throw Error('three'); world(); $('wait').remove(); } catch (e) { console.error(e); $('wait').textContent = '3D模型を表示できませんでした。通信状態を確かめて開き直してください。説明と計算は、このまま使えます。'; }
+
+function world() {
+  const T = THREE, cv = $('cv'), stage = $('stage'), R = new T.WebGLRenderer({ canvas: cv, antialias: true });
+  R.outputEncoding = T.sRGBEncoding; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  const col = c => new T.Color(c).convertSRGBToLinear(), mat = (c, o = {}) => new T.MeshStandardMaterial({ color: col(c), roughness: .5, ...o });
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(34, 1, .1, 80);
+  const theme = () => { scene.background = new T.Color(getComputedStyle(stage).backgroundColor); }; theme();
+  const mo = new MutationObserver(theme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+  scene.add(new T.HemisphereLight(0xffffff, 0x3a8d99, .75)); const sun = new T.DirectionalLight(0xfff4e0, .95); sun.position.set(-4, 9, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); sun.shadow.radius = 4; scene.add(sun);
+  const add = (p, g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = !m.transparent; p.add(o); return o; };
+  const glowT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,240,190,1)'); q.addColorStop(.25, 'rgba(255,215,110,.55)'); q.addColorStop(1, 'rgba(255,190,70,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
+  const steel = mat('#d5dee0', { metalness: .55, roughness: .3 }), eMat = mat('#1fb6ff', { emissive: col('#19c2ff'), emissiveIntensity: .7 }), ball = new T.SphereGeometry(.085, 14, 10), M4 = new T.Matrix4();
+
+  function plate(g) { const s = new T.Shape(), a = 4, b = 2.75, r = .5; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); const m = add(g, new T.ExtrudeGeometry(s, { depth: .2, bevelSize: .06, bevelThickness: .06, bevelSegments: 3 }), mat('#a9cfd0', { roughness: .9 }), 0, -.66, 0); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; }
+  function bulb(g) {
+    const o = new T.Group(); g.add(o);
+    add(o, new T.CylinderGeometry(.34, .4, .2, 24), mat('#23484f'), 0, -.02); const sc = add(o, new T.CylinderGeometry(.2, .2, .34, 20), steel, 0, .24); sc.castShadow = false;
+    for (let i = 0; i < 3; i++) { const t = add(o, new T.TorusGeometry(.205, .022, 6, 24), steel, 0, .15 + i * .1); t.rotation.x = Math.PI / 2; }
+    const prof = [[.2, .4], [.24, .55], [.42, .82], [.5, 1.08], [.44, 1.34], [.26, 1.52], [0, 1.58]].map(p => new T.Vector2(...p)), glass = mat('#ffffff', { transparent: true, opacity: .26, roughness: .08, depthWrite: false, side: T.DoubleSide });
+    add(o, new T.LatheGeometry(new T.SplineCurve(prof).getPoints(28), 32), glass);
+    const fm = mat('#6b4a2a', { emissive: col('#ffcf5a'), emissiveIntensity: 0 }), pts = []; for (let i = 0; i <= 90; i++) pts.push(new T.Vector3(-.2 + i / 90 * .4, 1.02 + Math.cos(i * .75) * .045, Math.sin(i * .75) * .045));
+    add(o, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 140, .013, 5), fm); for (const x of [-.2, .2]) { const w = add(o, new T.CylinderGeometry(.012, .012, .65, 6), steel, x * .8, .72); w.rotation.z = -x * .35; }
+    const gl = new T.Sprite(new T.SpriteMaterial({ map: glowT, blending: T.AdditiveBlending, transparent: true, depthWrite: false })); gl.position.y = 1.05; o.add(gl); const li = new T.PointLight(0xffd070, 0, 6, 1.6); li.position.y = 1.1; o.add(li); let b = 0;
+    o.lit = (p, k) => { const t = Math.min(1.25, Math.sqrt(Math.max(0, p)) * .85); b += (t - b) * k; fm.emissiveIntensity = b * 2.6; glass.emissive = col('#ffd35c'); glass.emissiveIntensity = b * .7; gl.scale.setScalar(.01 + b * 3.6); gl.material.opacity = Math.min(1, b * 1.1); li.intensity = b * 1.7; };
+    return o;
+  }
+  function cell(g) { const o = new T.Group(); g.add(o); const t = (r, l, c, x, m) => { const k = add(o, new T.CylinderGeometry(r, r, l, 28), m || mat(c), x); k.rotation.z = Math.PI / 2; return k; }; t(.27, .5, '#1d3f47', -.12); t(.271, .2, '#ff6b4a', .23); t(.1, .09, '', .37, steel); t(.255, .03, '', -.38, steel); return o; }
+
+  // 角の丸い輪。s=0が電池の中央で、電子の進む向きに増える
+  function ring(zb, a = 3, b = 1.8, r = .5) {
+    const raw = [], arc = (cx, cz, t0) => { for (let i = 0; i <= 14; i++) { const t = t0 + i / 14 * Math.PI / 2; raw.push([cx + Math.cos(t) * r, cz + Math.sin(t) * r]); } };
+    raw.push([0, b]); for (const [cx, cz, t] of [[-a + r, b - r, 1], [-a + r, zb + r, 2], [a - r, zb + r, 3], [a - r, b - r, 0]]) arc(cx, cz, t * Math.PI / 2); raw.push([0, b]);
+    const L = [0]; for (let i = 1; i < raw.length; i++) L.push(L[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1])); const len = L[L.length - 1];
+    const at = s => { s = (s % 1 + 1) % 1 * len; let i = 1; while (L[i] < s && i < L.length - 1) i++; const t = (s - L[i - 1]) / (L[i] - L[i - 1] || 1); return [raw[i - 1][0] + (raw[i][0] - raw[i - 1][0]) * t, raw[i - 1][1] + (raw[i][1] - raw[i - 1][1]) * t]; };
+    const N = 600, tab = Array.from({ length: N + 1 }, (_, i) => at(i / N)); const get = s => { s = (s % 1 + 1) % 1 * N; const i = Math.floor(s), t = s - i, p = tab[i], q = tab[Math.min(N, i + 1)]; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
+    const near = (x, z) => { let m = 9, k = 0; tab.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); if (d < m) { m = d; k = i; } }); return k / N; };
+    return { get, near, len };
+  }
+
+  // o.paths: [{zb, bulbs:[x]}]  o.state(): 今の電流など
+  function circuit(o) {
+    const g = new T.Group(); scene.add(g); plate(g);
+    const cells = new T.Group(); g.add(cells); const cs = [0, 1, 2].map(() => cell(cells));
+    const plug = new T.Group(); g.add(plug); plug.position.set(0, .12, 1.8); add(plug, new T.BoxGeometry(1.1, 1.1, .16), mat('#ffffff')); for (const x of [-.17, .17]) add(plug, new T.BoxGeometry(.07, .34, .02), mat('#10292e'), x, 0, .085);
+    const paths = o.paths.map((p, k) => { const L = ring(p.zb), wm = mat('#f0a070', { transparent: true, opacity: .3, roughness: .25, metalness: .2, depthWrite: false }), N = 56, em = new T.InstancedMesh(ball, eMat, N); em.frustumCulled = false; g.add(em); return { ...p, k, L, wm, em, N, off: k * .5 / N, wires: [], bs: p.bulbs.map(x => ({ x, s: L.near(x, p.zb), m: bulb(g) })) }; });
+    const cur = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: col('#8ff3ff'), transparent: true, opacity: .2, side: T.DoubleSide, depthWrite: false })); g.add(cur);
+    let lever = null, sS = 0; if (o.sw) { sS = paths[0].L.near(3, 0); lever = new T.Group(); g.add(lever); add(lever, new T.BoxGeometry(.13, .06, .8), mat('#ff6b4a'), 0, .06, .36); const q = add(lever, new T.SphereGeometry(.1, 14, 10), mat('#ff6b4a'), 0, .06, .76); q.castShadow = true; for (const z of [-.36, .36]) add(g, new T.CylinderGeometry(.13, .16, .5, 18), mat('#23484f'), 3, -.24, z); }
+    let key = '', h = 0, on = 1, wb = .05; const phase = paths.map(() => 0);
+    const c = { g, paths, y: () => 0, lever, get h() { return h; } };
+    const yAt = (P, s) => { if (h < .002) return 0; s = (s % 1 + 1) % 1; if (s < wb) return h * (.5 + .5 * s / wb); if (s > 1 - wb) return h * .5 * (s - 1 + wb) / wb; let v = 1; const d = (q, w, a) => v -= a * sm((s - q + w) / (2 * w)); for (const b of P.bs) d(b.s, .035, on / P.bs.length); if (o.sw) d(sS, .025, 1 - on); return v * h; };
+    c.update = (dt, k) => {
+      const st = o.state(); h += (st.h - h) * k; if (Math.abs(st.h - h) < .002) h = st.h; on += ((st.on ? 1 : 0) - on) * k; if (Math.abs(on - (st.on ? 1 : 0)) < .003) on = st.on ? 1 : 0;
+      const hb = st.plug ? .55 : st.n * .4 + .02; wb = hb / paths[0].L.len; cells.visible = !st.plug; plug.visible = !!st.plug;
+      const an = Math.atan2(h, 2 * hb); cells.position.set(0, h / 2, 1.8); cells.rotation.z = -an; cells.scale.x = 1 / Math.cos(an) * 1; cs.forEach((q, i) => { q.visible = i < st.n; q.position.x = (i - (st.n - 1) / 2) * .8; });
+      if (lever) { lever.position.set(3, yAt(paths[0], sS - .03), -.38); lever.rotation.x = -(1 - on) * .75; }
+      const nk = [h.toFixed(3), on.toFixed(2), hb, st.gone, st.hide].join(); const dirty = nk !== key; key = nk;
+      paths.forEach((P, i) => {
+        const cur0 = st.I[i]; P.em.visible = !(st.hide && i); P.wires.forEach(w => w.visible = !(st.hide && i));
+        P.bs.forEach((b, j) => { const gone = st.gone && ((i === paths.length - 1 && paths.length > 1) || (paths.length === 1 && j === P.bs.length - 1)); b.gone = gone; b.m.position.set(b.x, yAt(P, b.s), P.zb); b.m.visible = !gone; b.m.lit(gone ? 0 : st.P[i], 1 - Math.exp(-9 * dt || -9)); });
+        const hot = i && !P.bs.length ? heat : 0; P.wm.emissive = col('#ff2a00'); P.wm.emissiveIntensity = hot * 1.8; P.wm.opacity = .3 + Math.min(1, hot * 1.6) * .6;
+        if (dirty) {
+          P.wires.forEach(w => { g.remove(w); w.geometry.dispose(); }); P.wires = []; const gaps = []; for (const b of P.bs) if (b.gone) gaps.push([b.s - .022, b.s + .022]); if (o.sw && !i) gaps.push([sS - .022, sS + .022]); gaps.sort((a, b) => a[0] - b[0]);
+          let from = wb, to = 1 - wb; if (i) { from = P.L.near(-3, P.zb + .5); to = P.L.near(3, P.zb + .5); }
+          const seg = (a, b) => { const n = Math.max(8, Math.round((b - a) * 130)), pt = []; for (let j = 0; j <= n; j++) { const s = a + (b - a) * j / n, q = P.L.get(s); pt.push(new T.Vector3(q[0], yAt(P, s), q[1])); } const w = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pt), n * 2, .13, 10), P.wm); w.visible = !(st.hide && i); w.castShadow = true; w.renderOrder = 2; g.add(w); P.wires.push(w); };
+          for (const q of gaps) { seg(from, q[0]); from = q[1]; } seg(from, to);
+          if (!i) { cur.visible = h > .01; if (cur.visible) { const v = [], ix = [], n = 200; for (let j = 0; j <= n; j++) { const q = P.L.get(j / n), y = yAt(P, j / n); v.push(q[0], y, q[1], q[0], -.4, q[1]); if (j) ix.push(j * 2 - 2, j * 2 - 1, j * 2, j * 2, j * 2 - 1, j * 2 + 1); } cur.geometry.dispose(); cur.geometry = new T.BufferGeometry(); cur.geometry.setAttribute('position', new T.Float32BufferAttribute(v, 3)); cur.geometry.setIndex(ix); } }
+        }
+        if (st.ac) phase[i] = Math.sin(st.t * 3) * .03; else phase[i] += Math.min(.4, cur0 * .38) * dt;
+        for (let j = 0; j < P.N; j++) { const s = ((j / P.N + P.off + phase[i]) % 1 + 1) % 1, q = P.L.get(s); let r = 1; if (o.sw && !i && on < .98 && Math.abs(s - sS) < .024) r = 0; for (const b of P.bs) if (b.gone && Math.abs(s - b.s) < .024) r = 0; if (s < wb || s > 1 - wb) r = 0; M4.makeScale(r, r, r); M4.setPosition(q[0], yAt(P, s), q[1]); P.em.setMatrixAt(j, M4); } P.em.instanceMatrix.needsUpdate = true;
+      });
+    };
+    return c;
+  }
+
+  let clock = 0; const sq = (v, r) => v * v / r;
+  const one = circuit({ paths: [{ zb: -1.8, bulbs: [0] }], sw: 1, state: () => { const ac = chap === 'ac' && S.ac === '1', on = chap === 'loop' ? S.on : true, i = chap === 'ac' ? .25 : on ? I() : 0; return { h: chap === 'volt' || chap === 'ohm' ? S.n * .62 : 0, on, n: S.n, plug: ac, ac, t: clock, I: [i], P: [ac ? .7 : chap === 'ac' ? .7 : on ? V() * I() : 0] }; } });
+  const ser = circuit({ paths: [{ zb: -1.8, bulbs: [-1.15, 1.15] }], state: () => ({ h: 0, on: true, n: 2, gone: S.out, I: [S.out ? 0 : .15], P: [S.out ? 0 : .225] }) });
+  const par = circuit({ paths: [{ zb: -1.8, bulbs: [1.1] }, { zb: 0, bulbs: [-1.1] }], state: () => ({ h: 0, on: true, n: 2, gone: S.out, I: [.3, S.out ? 0 : .3], P: [.9, .9] }) });
+  const sho = circuit({ paths: [{ zb: -1.8, bulbs: [0] }, { zb: -.1, bulbs: [] }], sw: 1, state: () => ({ h: 0, on: !trip, n: 2, hide: !shorted, I: [trip || shorted ? 0 : .3, trip ? 0 : shorted ? 1.05 : 0], P: [trip ? 0 : shorted ? .01 : .9] }) });
+
+  // 電流の向きの矢印
+  const arrow = new T.Group(); one.g.add(arrow); const am = mat('#ff6b4a', { emissive: col('#ff6b4a'), emissiveIntensity: .25 }); let q = add(arrow, new T.CylinderGeometry(.06, .06, 1.5, 12), am, -3.5, 0, -.1); q.rotation.x = Math.PI / 2; q = add(arrow, new T.ConeGeometry(.19, .42, 20), am, -3.5, 0, .8); q.rotation.x = Math.PI / 2;
+
+  // 電線の中
+  const mic = new T.Group(); scene.add(mic); const mm = mat('#f0a070', { transparent: true, opacity: .22, side: T.BackSide, depthWrite: false }); const mt = add(mic, new T.CylinderGeometry(1.75, 1.75, 13, 40, 1, true), mm); mt.rotation.z = Math.PI / 2;
+  const ions = []; for (let x = -5; x <= 5; x++) for (const [y, z] of [[0, 0], [1.02, 0], [-1.02, 0], [0, 1.02], [0, -1.02]]) ions.push([x * 1.15 + (y || z ? .57 : 0), y, z, Math.random() * 9]);
+  const iMat = mat('#f2a06c', { roughness: .4 }), iM = new T.InstancedMesh(new T.SphereGeometry(.3, 22, 16), iMat, ions.length); mic.add(iM); iM.frustumCulled = false;
+  const es = Array.from({ length: 46 }, () => { const a = Math.random() * 6.28, r = .45 + Math.random() * 1.05; return { x: Math.random() * 12 - 6, y: Math.sin(a) * r, z: Math.cos(a) * r, vx: 0, vy: 0, vz: 0 }; }), eM = new T.InstancedMesh(new T.SphereGeometry(.105, 14, 10), eMat, es.length); mic.add(eM); eM.frustumCulled = false;
+  let ei = 0; const cool = col('#f2a06c'), warm = col('#ff3d1a');
+  const micro = { g: mic, update(dt) { const k = (S.r - 5) / 25, amp = .02 + k * .085; ions.forEach((p, i) => { M4.makeScale(1, 1, 1); M4.setPosition(p[0] + Math.sin(clock * 17 + p[3] * 7) * amp, p[1] + Math.sin(clock * 21 + p[3] * 5) * amp, p[2] + Math.cos(clock * 19 + p[3] * 3) * amp); iM.setMatrixAt(i, M4); }); iM.instanceMatrix.needsUpdate = true; iMat.color.lerpColors(cool, warm, k * .75); iMat.emissive = warm; iMat.emissiveIntensity = k * .3;
+    const push = I() * 5.5; es.forEach((e, i) => { if (dt && Math.random() < dt * (3 + k * 9)) { e.vx = (Math.random() - .5) * 2.2; e.vy = (Math.random() - .5) * 2.6; e.vz = (Math.random() - .5) * 2.6; } e.x += (e.vx + push) * dt; e.y += e.vy * dt; e.z += e.vz * dt; for (const p of ions) { const dx = e.x - p[0], dy = e.y - p[1], dz = e.z - p[2], d = Math.hypot(dx, dy, dz); if (d < .4 && d > 0) { const f = (.4 - d) / d; e.x += dx * f; e.y += dy * f; e.z += dz * f; } } const r = Math.hypot(e.y, e.z); if (r > 1.6) { e.y *= 1.6 / r; e.z *= 1.6 / r; e.vy *= -1; e.vz *= -1; } if (e.x > 6.3) e.x -= 12.6; if (e.x < -6.3) e.x += 12.6; M4.makeScale(1, 1, 1); M4.setPosition(e.x, e.y, e.z); eM.setMatrixAt(i, M4); }); eM.instanceMatrix.needsUpdate = true; if (Math.abs(es[ei].x) > 1.9 || es[ei].z < .4) { const j = es.findIndex(e => Math.abs(e.x + .9) < .8 && e.z > .7 && e.y < .3); if (j >= 0) ei = j; } } };
+
+  const pt = (x, y, z) => new T.Vector3(x, y, z), eTag = c => { const P = c.paths[0], s = P.L.near(-1.9, P.zb), p = P.L.get(s); return pt(p[0], c.h + .3, p[1] - .25); };
+  const VIEW = {
+    loop: { s: () => one, c: [-1.2, 6.6, 8.6], t: [0, .1, 0], tags: () => [['電池', pt(0, -.1, 2.35)], ['電球', pt(0, 1.85, -1.8)], [S.on ? 'スイッチ 入' : 'スイッチ 切', pt(3, .75, .3)], ...(S.on ? [['電流の向き', pt(-3.3, .1, 1.45), 'i']] : []), ['電子', eTag(one), 'e']] },
+    volt: { s: () => one, c: [-5.2, 4.6, 8.8], t: [0, .55, 0], tags: () => [['電池が持ち上げる', pt(.4, one.h / 2 - .5, 2.1)], ['ここですべり落ちて光る', pt(0, one.h / 2 + 1.85, -1.8)]] },
+    res: { s: () => micro, c: [1.6, 1.7, 8], t: [0, 0, 0], tags: () => [['金属の原子', pt(-.6, 1.5, 0)], ['電子', pt(es[ei].x, es[ei].y + .38, es[ei].z), 'e']] },
+    ohm: { s: () => one, c: [5, 5, 8.8], t: [0, .55, 0], tags: () => [['電圧の高さ', pt(-3, one.h + .4, .4), 'e'], ['抵抗', pt(0, one.h / 2 + 1.85, -1.8)]] },
+    power: { s: () => one, c: [2.6, 2.4, 3.6], t: [0, .55, -1.8], tags: () => [['抵抗の熱で光る細い線', pt(0, 1.85, -1.8)]] },
+    two: { s: () => S.wire === 's' ? ser : par, c: [0, 6.9, 8.8], t: [0, .1, 0], tags: () => S.wire === 's' ? [['道は1本', pt(-3, .4, 0), 'e'], ['暗い', pt(-1.15, 1.85, -1.8)], ...(S.out ? [['切れている', pt(1.15, .4, -1.8), 'i']] : [])].filter(t => !(S.out && t[0] === '暗い')) : [...(S.out ? [] : [['道が分かれる', pt(-3, .4, -.1), 'e']]), ['明るい', pt(1.1, 1.9, -1.8)], ...(S.out ? [['切れている', pt(-1.1, .4, 0), 'i']] : [])] },
+    ac: { s: () => one, c: [1.4, 5.6, 9.2], t: [0, .1, 0], tags: () => [[S.ac === '1' ? 'コンセント' : '電池', pt(0, S.ac === '1' ? .95 : .55, 1.9)], [S.ac === '1' ? '往復する電子' : '一方向に進む電子', pt(-1.9, .35, -2), 'e']] },
+    safe: { s: () => sho, c: [2, 6.4, 8.8], t: [0, .1, 0], tags: () => [[trip ? 'ブレーカーが切った' : 'ブレーカー', pt(3, .8, .3), trip ? 'i' : ''], ...(shorted ? [[trip ? '電流が止まった' : '近道に電流が集中', pt(-.4, .4, -.1), 'i']] : [])] }
+  };
+  const groups = [one, ser, par, sho, micro]; groups.forEach(x => x.g.visible = false);
+  let act = null, swap = 0, yaw = 0, pitch = 0, drag = null, W = 0, H = 0, cp = pt(...VIEW.loop.c), ct = pt(...VIEW.loop.t);
+  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, yaw, pitch]; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', e => { if (drag) { yaw = drag[2] - (e.clientX - drag[0]) * .008; pitch = clamp(drag[3] + (e.clientY - drag[1]) * .005, -.35, .5); } }); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => drag = null);
+  const size = () => { W = stage.clientWidth; H = stage.clientHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }; const ro = new ResizeObserver(size); ro.observe(stage); size();
+  const where = () => { const line = innerWidth >= 900 ? innerHeight * .5 : stage.clientHeight + (innerHeight - stage.clientHeight) * .4; let c = IDS[0]; for (const id of IDS) if ($(id).getBoundingClientRect().top < line) c = id; if (c !== chap) { chap = c; yaw = pitch = 0; ui(); } }; addEventListener('scroll', where, { passive: true }); where();
+  const pool = Array.from({ length: 6 }, () => { const d = document.createElement('div'); d.hidden = true; $('tags').append(d); return d; });
+  const UP = pt(0, 1, 0), v = pt(0, 0, 0); let last = performance.now(), raf = 0, seen = true;
+  function frame(now) {
+    raf = requestAnimationFrame(frame); const real = Math.min((now - last) / 1000, .05); last = now; const dt = paused ? 0 : real, w = VIEW[chap], want = w.s(); clock += dt;
+    if (want !== act && !swap) { if (!act || calm) { groups.forEach(x => x.g.visible = x === want); act = want; } else { swap = 1; cv.style.opacity = 0; setTimeout(() => { act = VIEW[chap].s(); groups.forEach(x => x.g.visible = x === act); cp.set(...VIEW[chap].c); ct.set(...VIEW[chap].t); swap = 0; cv.style.opacity = 1; }, 230); } }
+    if (shorted && !trip) { heat = Math.min(1, heat + dt / 3.2); if (heat >= 1) { trip = true; ui(); } } else heat = Math.max(0, heat - dt * .5);
+    const k = calm ? 1 : 1 - Math.exp(-4 * real); if (!swap) { cp.lerp(v.set(...w.c), k); ct.lerp(v.set(...w.t), k); }
+    act.update(dt, calm ? 1 : 1 - Math.exp(-7 * real)); arrow.visible = chap === 'loop' && S.on;
+    const far = Math.max(1, (act === micro ? 1.25 : 1.5) / cam.aspect) * (chap === 'power' ? .95 : 1); v.copy(cp).sub(ct).multiplyScalar(far).applyAxisAngle(UP, yaw); v.y += pitch * v.length(); cam.position.copy(ct).add(v); cam.lookAt(ct); R.render(scene, cam);
+    const tg = act === want && !swap ? w.tags() : []; pool.forEach((d, i) => { const t = tg[i]; d.hidden = !t; if (!t) return; if (d.textContent !== t[0]) d.textContent = t[0]; d.className = 'tag ' + (t[2] || ''); const p = t[1].project(cam), hw = d.offsetWidth / 2; d.style.transform = `translate(${clamp((p.x + 1) / 2 * W, hw + 6, W - hw - 6) - hw}px,${clamp((1 - p.y) / 2 * H - 13, 6, H - 32)}px)`; });
+    if (chap === 'ac') { const x = clock * 3 / (Math.PI * 4) * 400 % 400; $('wd').setAttribute('d', `M${x} 6V104`); }
+  }
+  const run = () => { if (seen && !document.hidden) { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } } else { cancelAnimationFrame(raf); raf = 0; } };
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }); io.observe(stage); document.addEventListener('visibilitychange', run); run();
+}
+}
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
